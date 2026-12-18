@@ -65,6 +65,7 @@ id_dsa[_-]*
 *.sqlite
 *.sqlite3
 !/products/terminal/data/src/commonMain/sqldelight/databases/1.db
+!/products/workbench/data/src/commonMain/sqldelight/databases/1.db
 *.db-wal
 *.db-shm
 *.db-journal

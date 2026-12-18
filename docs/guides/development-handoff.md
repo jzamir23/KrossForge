@@ -61,5 +61,8 @@
 V1.1 Workbench（AI / LLM 接口工作台）已通过设计评审和 Phase 0 传输原型验证。用户确认首版面向开发者调试接口，验证流式响应、错误和耗时，手动对比两次结果。
 
 1. 先读[需求与验收标准](../architecture/v1.1-workbench-requirements.md)中的 A/B 示例和 W01–W15，再核对 [ADR 0013](../adr/0013-workbench-request-diagnostics.md)。
-2. Phase 1 已合并。下一阶段操作前，先核对[实施计划](../architecture/v1.1-workbench-plan.md)中的传输验证记录与 Phase 2 范围。产品实例持有一个 `createChatExecutor` 返回的执行器，传入当前服务与凭据解析函数，按 `runId` 停止，销毁时关闭。单次 POST、解析、期限与释放已接入，Phase 2 再实现真实凭据槽及历史代际。Phase 1 已复测 Pixel API 37 和 Safari 27.2。用 `RunSnapshot` 和 `RunComparison` 比较原始结果，复用前通过 `RequestReuse` 校验草稿与确认。目标版本只在改址时递增，配置修订另存。Phase 2 继续补存储事务内来源与历史代际校验，不把内存原文写入摘要。
+2. Phase 2 的数据入口为 `createWorkbenchRepository`。产品实例持有一份 `WorkbenchRepository`，销毁时关闭。Android 传应用上下文，JVM 工厂为挂起函数。启动和窗口恢复时调用 `refresh`，遇到 `Pending` 禁止发送，通过 `recover` 重新核对设备槽位。显示 `StorageMode` 和 `CredentialState`，区分仅会话、未输入、需要恢复及设备保存。
+   - 保存、改址、轮换和删除传入用户看到的旧 `ChatTarget`。新建时才省略旧目标。设备保存须显式选择，配置名、模型及地址只能包含非敏感内容。
+   - 每次发送创建新的 UUID。复用输入先 `prepareReuse`，编辑后重新准备，确认时将该对象与对应确认传给 `send`。独立调用底层执行器会绕开数据层的历史校验。结果已返回但 `storageIssue` 非空时提示未保存，不重发。
+   - 清空后释放页面上的固定项和派生草稿。关闭、删除和清空都不能将正文写入恢复状态。Phase 3 接入宿主，再验证生命周期、路由、日志和敏感输入清理。详见[实施记录](../architecture/v1.1-workbench-plan.md)。
 3. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。

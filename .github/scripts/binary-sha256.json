@@ -14,5 +14,6 @@
   "apps/terminalWebApp/src/wasmJsMain/resources/apple-touch-icon.png": "08630d63a7623125b00967786f8d8e9131f8d409bbe0d3097b4fbab002192882",
   "apps/webApp/src/wasmJsMain/resources/apple-touch-icon.png": "08630d63a7623125b00967786f8d8e9131f8d409bbe0d3097b4fbab002192882",
   "gradle/wrapper/gradle-wrapper.jar": "76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3",
-  "products/terminal/data/src/commonMain/sqldelight/databases/1.db": "62825a3326e9f364d837e3193d0f7e1415aaa3334fe8273fdd6a52721c5b121a"
+  "products/terminal/data/src/commonMain/sqldelight/databases/1.db": "62825a3326e9f364d837e3193d0f7e1415aaa3334fe8273fdd6a52721c5b121a",
+  "products/workbench/data/src/commonMain/sqldelight/databases/1.db": "9bead3cd8ee9aa52aae3a374d781779a317aed25ad9c9c475352f07f7e94eed5"
 }

@@ -180,7 +180,10 @@ def metadata_findings(label, text):
 
 
 def check(path, data, allowed):
-    if BLOCKED.search(path) and not (path == "products/terminal/data/src/commonMain/sqldelight/databases/1.db" and path in allowed and data.startswith(b"SQLite format 3\0")):
+    if BLOCKED.search(path) and not (path in (
+        "products/terminal/data/src/commonMain/sqldelight/databases/1.db",
+        "products/workbench/data/src/commonMain/sqldelight/databases/1.db",
+    ) and path in allowed and data.startswith(b"SQLite format 3\0")):
         yield "本机文件"
     yield from findings(path)
     if path in allowed and b"\0" in data and path.endswith((".png", ".ico", ".icns", ".webp", ".jar", ".db")):

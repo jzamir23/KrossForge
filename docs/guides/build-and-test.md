@@ -49,10 +49,16 @@ Android SDK 本机路径通过 IDE、环境或未提交的 `local.properties` �
 优先运行不需要 Apple SDK 或浏览器的 JVM 测试（涵盖全部 13 个共享模块）：
 
 ```sh
-./gradlew jvmTest :products:terminal:data:verifyCommonMainTerminalDatabaseMigration
+./gradlew jvmTest :products:terminal:data:verifyCommonMainTerminalDatabaseMigration :products:workbench:data:verifyCommonMainWorkbenchDatabaseMigration
 ```
 
-回归覆盖日志级别与过滤、`AppPreferences` 命名空间隔离、`SecureStorage`（内存与 JNA 绑定布局）、AppFrame 文案与首帧上报、Design System 窗口断点、Terminal 巡检与凭据隔离、Workbench 单次 Ktor 请求、响应解析与诊断计时、Explorer 领域规则/分页、Ktor `MockEngine`、SQLDelight 真实 SQLite 持久化、`ViewModel` 状态流及 Showcase 多语言/启动会话。Workbench Data 的 JVM 测试用 JDK 自带的 keytool 生成临时回环证书，仅测试客户端信任。Wasm 测试通过 Karma 同源路由核对 Cookie、缓存策略、跳转和断连，不依赖外部模型。测试数量以本次任务报告为准，不能把 `NO-SOURCE` 当作执行成功。
+回归覆盖日志级别与过滤、`AppPreferences` 命名空间隔离、`SecureStorage`（内存与 JNA 绑定布局）、AppFrame 文案与首帧上报、Design System 窗口断点、Terminal 巡检与凭据隔离、Workbench 单次 Ktor 请求、响应解析与诊断计时、Explorer 领域规则/分页、Ktor `MockEngine`、SQLDelight 真实 SQLite 持久化、`ViewModel` 状态流及 Showcase 多语言/启动会话。Workbench Data 使用独立的空库夹具验证 v1 到 v2 的迁移。JVM 进程测试会在隔离临时目录启动 Java 子进程并中止测试进程，使用合成槽位，不访问系统凭据。浏览器测试需要支持 Web Locks 和同源弹窗。Workbench Data 的 JVM 测试用 JDK 自带的 keytool 生成临时回环证书，仅测试客户端信任。Wasm 测试通过 Karma 同源路由核对 Cookie、缓存策略、跳转和断连，不依赖外部模型。测试数量以本次任务报告为准，不能把 `NO-SOURCE` 当作执行成功。
+
+本地需要确认两个窗口的可见状态时，可在已安装 Chrome 的桌面环境执行以下命令。测试运行器为本次 Chrome 测试进程允许弹窗，使用隔离的测试存储。默认 CI 仍使用 Chrome Headless。
+
+```sh
+WORKBENCH_VISIBLE_CHROME=1 ./gradlew :products:workbench:data:wasmJsBrowserTest --rerun
+```
 
 共享模块的 Android KMP host test 任务名为 `testAndroidHostTest`；不可把旧 Android library 的任务名直接套用：
 

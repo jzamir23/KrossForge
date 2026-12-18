@@ -1,5 +1,6 @@
 """只用合成输入验证隐私规则。"""
 
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -34,6 +35,19 @@ class PrivacyTest(unittest.TestCase):
             self.assertTrue(list(check(name, b"", {})))
         self.assertTrue(list(check("icon.png", b"\x00", {})))
         self.assertTrue(list(check("icon.png", b"\x00", {"icon.png": "bad"})))
+
+    def test_schema_fixtures_require_exact_path_header_and_hash(self):
+        sample = b"SQLite format 3\0fixture"
+        digest = hashlib.sha256(sample).hexdigest()
+        for product in ("terminal", "workbench"):
+            path = f"products/{product}/data/src/commonMain/sqldelight/databases/1.db"
+            allowed = {path: digest}
+            self.assertEqual(list(check(path, sample, allowed)), [])
+            self.assertIn("本机文件", check(path, sample, {}))
+            self.assertIn("本机文件", check(path, b"unverified", allowed))
+            self.assertIn("二进制指纹变化", check(path, sample + b"change", allowed))
+            other = path.replace("1.db", "2.db")
+            self.assertIn("本机文件", check(other, sample, {other: digest}))
 
     def test_test_data_exception_is_narrow(self):
         path = "products/terminal/domain/src/commonTest/kotlin/EndpointTest.kt"
@@ -182,6 +196,7 @@ class PrivacyTest(unittest.TestCase):
                      "a.db", "b.sqlite", "c.sqlite3", "a.db-wal", "a.db-shm", "a.db-journal",
                      "b.sqlite-wal", "c.sqlite3-shm", "d.sqlite-journal")
         tracked = ("products/terminal/data/src/commonMain/sqldelight/databases/1.db",
+                   "products/workbench/data/src/commonMain/sqldelight/databases/1.db",
                    "apps/iosApp/Signing.xcconfig", "gradle.properties", ".github/workflows/privacy.yml")
         for name in protected:
             with self.subTest(name=name):

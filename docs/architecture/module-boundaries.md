@@ -16,8 +16,8 @@
 | `:products:terminal:app` | `:products:terminal:{domain,data}`、`:foundation:core:logging`、`:foundation:presentation:{appframe,designsystem}` | 局部 Koin、前台巡检生命周期、总览/编辑/详情与静态 Framework | 平台存储实现、探测协议和其他产品 |
 | `:products:terminal:domain` | 无项目依赖 | 监控目标、URL 与阈值校验、网络与探测状态、诊断统计、仓库与凭据端口 | HTTP 引擎、平台网络 API、数据库 |
 | `:products:terminal:data` | `:products:terminal:domain`、`:foundation:core:preferences`、`:foundation:core:security` | 受控 HTTP 探测、可取消的定时巡检、本机网络观察、目标凭据隔离、SQLDelight 和浏览器存储、局部 Koin 装配 | 页面状态、导航、Explorer 数据或凭据 |
-| `:products:workbench:domain` | 无项目依赖 | 请求校验与执行端口、响应状态、阶段计时、诊断结果与 A/B 差值 | JSON、HTTP 引擎和平台 API |
-| `:products:workbench:data` | `:products:workbench:domain` | Ktor 单次 POST、取消与超时、解压后字节限量、SSE 分帧与响应映射 | UI 状态、跨产品业务依赖 |
+| `:products:workbench:domain` | 无项目依赖 | 服务配置、凭据状态、历史与请求执行端口、响应状态、阶段计时、诊断结果与 A/B 差值 | JSON、HTTP 引擎和平台 API |
+| `:products:workbench:data` | `:products:workbench:domain`、`:foundation:core:preferences`、`:foundation:core:security` | 服务与历史事务、SQLDelight、Web 同源锁、设备凭据协调、Ktor 单次 POST、取消与超时、解压后字节限量、SSE 分帧与响应映射 | UI 状态、跨产品业务依赖 |
 | `:foundation:presentation:appframe` | `:foundation:core:logging` | 跨产品 UI 无关壳层：`ThemeMode`、`LanguageMode`、`AppLanguage`、`LocalAppLanguage`、`systemLanguageTag`、`scopedStringResource`、`AppTextResourceState` / `rememberPreparedTextResources`、`AppStartupSession` / `reportFirstDraw` | 具体产品文案、业务路由、Domain/Data 逻辑或网络请求 |
 | `:foundation:presentation:designsystem` | 无项目依赖 | 主题 tokens、排版、间距、形状、窗口分类、列表与普通滚动容器的纵向滚动条 | Showcase、Explorer 等产品语义 |
 | `:foundation:core:logging` | 无项目依赖 | `AppLogger` 和级别、Kermit 与平台 writer 装配 | Compose 状态、启动事件策略、日志上传或业务模型 |

@@ -94,6 +94,7 @@ jobs:
           ./gradlew
           jvmTest
           :products:terminal:data:verifyCommonMainTerminalDatabaseMigration
+          :products:workbench:data:verifyCommonMainWorkbenchDatabaseMigration
           --console=plain
       - name: 上传测试报告
         if: failure()

@@ -41,3 +41,12 @@ config.plugins.push({
     }]
 });
 config.middleware = (config.middleware || []).concat('workbench');
+
+// 本地可选择前台 Chrome 做双窗口检查，CI 沿用默认无头运行器。
+if (process.env.WORKBENCH_VISIBLE_CHROME === '1') {
+    config.customLaunchers = {
+        ...config.customLaunchers,
+        WorkbenchChrome: { base: 'Chrome', flags: ['--disable-popup-blocking'] },
+    };
+    config.browsers = ['WorkbenchChrome'];
+}
