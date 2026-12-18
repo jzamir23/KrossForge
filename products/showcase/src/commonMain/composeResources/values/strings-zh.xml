@@ -1,0 +1,53 @@
+<resources>
+    <string name="zh_badge_version">V%1$s</string>
+    <string name="zh_showcase_title">KrossForge 示例</string>
+    <string name="zh_showcase_subtitle">面向六端的共享 Kotlin 与 Compose 基础工程示例。</string>
+    <string name="zh_window_width_class_format">窗口宽度分类：%1$s · %2$s</string>
+    <string name="zh_width_class_compact">紧凑 (Compact)</string>
+    <string name="zh_width_class_medium">中等 (Medium)</string>
+    <string name="zh_width_class_expanded">宽屏 (Expanded)</string>
+    <string name="zh_layout_two_columns">双栏布局</string>
+    <string name="zh_layout_single_column">单栏布局</string>
+
+    <string name="zh_section_running_here">当前运行环境</string>
+    <string name="zh_platform_info_note">平台信息由当前应用的宿主入口提供。</string>
+
+    <string name="zh_section_make_it_yours">个性化与交互</string>
+    <string name="zh_label_appearance">外观主题</string>
+    <string name="zh_theme_system">跟随系统</string>
+    <string name="zh_theme_light">浅色</string>
+    <string name="zh_theme_dark">深色</string>
+    <string name="zh_appearance_note">「跟随系统」将自动适配宿主系统的深浅色偏好。</string>
+
+    <string name="zh_label_language">语言</string>
+    <string name="zh_language_system">跟随系统</string>
+    <string name="zh_language_en">English</string>
+    <string name="zh_language_zh">中文</string>
+    <string name="zh_language_ja">日本語</string>
+    <string name="zh_language_note">「跟随系统」将使用宿主语言，也可随时切换英文、中文或日文。</string>
+
+    <string name="zh_interactions_count">交互次数：%1$d</string>
+    <string name="zh_action_increment">增加</string>
+    <string name="zh_action_reset">重置</string>
+    <string name="zh_reset_note">重置仅清零计数，保留当前的主题与语言设置。</string>
+
+    <string name="zh_section_foundation">基础底座</string>
+    <string name="zh_foundation_design_system_title">设计系统</string>
+    <string name="zh_foundation_design_system_desc">语义化明暗配色、排版、间距与圆角 Token。</string>
+    <string name="zh_foundation_adaptive_title">自适应布局</string>
+    <string name="zh_foundation_adaptive_breakpoints">小于 %1$d dp 为紧凑，%1$d dp 起为中等，%2$d dp 起为宽屏。</string>
+    <string name="zh_foundation_adaptive_desc">分栏按可用宽度等比分配，窄屏或大字体自动回退单栏。</string>
+    <string name="zh_foundation_presentation_title">共享表现层</string>
+    <string name="zh_foundation_presentation_desc">可恢复的局部 UI 状态与回调驱动页面，无多余服务依赖。</string>
+
+    <string name="zh_section_targets">六大目标平台</string>
+    <string name="zh_target_android">Android</string>
+    <string name="zh_target_ios">iOS</string>
+    <string name="zh_target_windows">Windows</string>
+    <string name="zh_target_macos">macOS</string>
+    <string name="zh_target_linux">Linux</string>
+    <string name="zh_target_web">Web · Wasm</string>
+    <string name="zh_targets_note">以上为工程目标平台，非验收清单；各平台需独立完成构建与运行验证。</string>
+
+    <string name="zh_footer_tagline">一套共享基础底座，各平台独立宿主入口。</string>
+</resources>

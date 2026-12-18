@@ -1,0 +1,172 @@
+# 持续集成：Linux 上的快速门禁，跳过纯文档变更，合并到 master 时核对已通过的 PR。
+# macOS / Windows / iOS 等较贵或必须在对应系统验证的检查见 platforms.yml，安装包见 package.yml。
+# 这些任务与 docs/guides/build-and-test.md 中的本机命令一致。
+name: CI
+# 保存试合并提交，供 master 推送时核对文件树和父提交。
+run-name: >-
+  ${{ format('CI {0} {1}', github.event_name == 'pull_request' && format('PR #{0}', github.event.number) || github.event_name, github.sha) }}
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify_merge:
+    name: 核对已合并 PR 的检查结果
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      reuse: ${{ steps.verify.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/verified_merge.py
+
+  quality:
+    needs: verify_merge
+    if: ${{ !cancelled() && needs.verify_merge.outputs.reuse != 'true' }}
+    name: 静态检查与架构约束
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      # 架构检查、三语文案、Foundation ABI 基线、ktlint、Detekt，以及检查器自身的单元测试。
+      - name: 检查 CI 触发策略
+        run: python3 -B .github/scripts/test_verified_merge.py
+      - name: qualityCheck
+        run: ./gradlew qualityCheck --console=plain
+      - name: 在临时副本验证 Foundation ABI 变更与缺失目标保护
+        run: python3 build-logic/test_foundation_abi.py
+      - name: 上传检查报告
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-reports
+          path: |
+            build/reports/ktlint
+            build/reports/detekt
+            build/reports/architecture
+            build-logic/convention/build/reports/tests
+            foundation/**/build/kotlin/abi
+          if-no-files-found: ignore
+          retention-days: 7
+
+  jvm:
+    needs: verify_merge
+    if: ${{ !cancelled() && needs.verify_merge.outputs.reuse != 'true' }}
+    name: JVM 测试
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - name: 共享模块的 JVM 测试
+        run: >
+          ./gradlew
+          jvmTest
+          :products:terminal:data:verifyCommonMainTerminalDatabaseMigration
+          --console=plain
+      - name: 上传测试报告
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jvm-test-reports
+          path: '**/build/reports/tests'
+          if-no-files-found: ignore
+          retention-days: 7
+
+  android:
+    needs: verify_merge
+    if: ${{ !cancelled() && needs.verify_merge.outputs.reuse != 'true' }}
+    name: Android 构建与 host 测试
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      # 设备端仪器测试需要模拟器，不在此运行；这里只保证应用与仪器测试 APK 能构建。
+      - name: Debug 构建与 host 测试
+        run: >
+          ./gradlew
+          :apps:androidApp:assembleDebug
+          :apps:androidApp:assembleDebugAndroidTest
+          :apps:terminalAndroidApp:assembleDebug
+          :apps:terminalAndroidApp:assembleDebugAndroidTest
+          testAndroidHostTest
+          --console=plain
+      - name: 上传测试报告
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-reports
+          path: '**/build/reports/tests'
+          if-no-files-found: ignore
+          retention-days: 7
+
+  web:
+    needs: verify_merge
+    if: ${{ !cancelled() && needs.verify_merge.outputs.reuse != 'true' }}
+    name: Web / Wasm 测试与分发构建
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      # Ubuntu 24.04 默认限制非特权用户命名空间，会使 Chrome 沙箱无法启动；runner 是一次性虚拟机，可以放宽。
+      - name: 准备 Chrome Headless
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || echo "没有该内核参数，跳过"
+          echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Wasm 浏览器测试与生产分发
+        run: >
+          ./gradlew
+          wasmJsBrowserTest
+          :apps:webApp:wasmJsBrowserDistribution
+          :apps:terminalWebApp:wasmJsBrowserDistribution
+          --console=plain
+      - name: 宿主启动状态单元测试
+        run: |
+          node --version
+          node --test apps/webApp/src/jsTest/bootstrap.test.cjs
+          node --test apps/terminalWebApp/src/jsTest/bootstrap.test.cjs
+      - name: 上传测试报告
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-test-reports
+          path: '**/build/reports/tests'
+          if-no-files-found: ignore
+          retention-days: 7

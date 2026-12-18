@@ -1,0 +1,67 @@
+CREATE TABLE cached_repository (
+    query_key TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    repo_id INTEGER NOT NULL,
+    summary_json TEXT NOT NULL,
+    cached_at_epoch_seconds INTEGER NOT NULL,
+    PRIMARY KEY (query_key, position)
+);
+
+CREATE TABLE cached_detail (
+    full_name TEXT NOT NULL PRIMARY KEY,
+    detail_json TEXT NOT NULL,
+    etag TEXT,
+    cached_at_epoch_seconds INTEGER NOT NULL
+);
+
+CREATE TABLE bookmarked_repository (
+    repo_id INTEGER NOT NULL PRIMARY KEY,
+    full_name TEXT NOT NULL,
+    summary_json TEXT NOT NULL,
+    bookmarked_at_epoch_seconds INTEGER NOT NULL
+);
+
+selectCachedRepositoriesByQuery:
+SELECT summary_json, cached_at_epoch_seconds
+FROM cached_repository
+WHERE query_key = :queryKey
+ORDER BY position ASC;
+
+deleteCachedRepositoriesByQuery:
+DELETE FROM cached_repository
+WHERE query_key = :queryKey;
+
+insertCachedRepository:
+INSERT OR REPLACE INTO cached_repository(query_key, position, repo_id, summary_json, cached_at_epoch_seconds)
+VALUES (?, ?, ?, ?, ?);
+
+selectCachedDetail:
+SELECT detail_json, etag, cached_at_epoch_seconds
+FROM cached_detail
+WHERE full_name = :fullName;
+
+upsertCachedDetail:
+INSERT OR REPLACE INTO cached_detail(full_name, detail_json, etag, cached_at_epoch_seconds)
+VALUES (?, ?, ?, ?);
+
+selectBookmarks:
+SELECT summary_json
+FROM bookmarked_repository
+ORDER BY bookmarked_at_epoch_seconds DESC, repo_id DESC;
+
+selectBookmarkIds:
+SELECT repo_id
+FROM bookmarked_repository;
+
+existsBookmark:
+SELECT 1
+FROM bookmarked_repository
+WHERE repo_id = :repoId;
+
+upsertBookmark:
+INSERT OR REPLACE INTO bookmarked_repository(repo_id, full_name, summary_json, bookmarked_at_epoch_seconds)
+VALUES (?, ?, ?, ?);
+
+deleteBookmark:
+DELETE FROM bookmarked_repository
+WHERE repo_id = :repoId;

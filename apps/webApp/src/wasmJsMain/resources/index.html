@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#131B2D">
+    <meta name="description" content="KrossForge — Kotlin Multiplatform Application Foundation">
+    <title>KrossForge Showcase</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <style>
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+        body { display: flex; flex-direction: column; }
+        #app { width: 100%; flex: 1; min-height: 0; }
+        #text-status { flex: none; box-sizing: border-box; max-height: 35%; overflow: auto;
+            padding: 12px 16px; background: #fff3cd; color: #332600; font: 16px system-ui, sans-serif; }
+        #text-status p { margin: 0 0 8px; }
+        #loading { position: fixed; inset: 0; z-index: 1; box-sizing: border-box;
+            padding: 24px; overflow: auto; background: #fff; color: #172033;
+            font: 16px system-ui, sans-serif; }
+        [hidden] { display: none !important; }
+        button { padding: 12px 16px; font: inherit; }
+    </style>
+</head>
+<body>
+    <!-- Compose 只挂载到 app，避免清空宿主的加载提示和失败重试界面。 -->
+    <aside id="text-status" role="status" aria-live="polite" hidden>
+        <p id="text-message"></p>
+        <button id="text-status-retry" type="button" hidden>Retry text</button>
+    </aside>
+    <div id="app" lang="en" aria-busy="true"></div>
+    <div id="loading" role="status" aria-live="polite">
+        <p id="startup-message">Loading KrossForge Showcase…</p>
+        <button id="text-retry" type="button" hidden>Retry text</button>
+        <button id="startup-retry" type="button" onclick="window.location.reload()">Refresh page</button>
+    </div>
+    <noscript>KrossForge Showcase requires JavaScript and a browser with WasmGC support.</noscript>
+    <script src="bootstrap.js" onerror="document.getElementById('startup-message').textContent = 'The startup script could not be loaded. Check your connection and refresh the page.'"></script>
+</body>
+</html>

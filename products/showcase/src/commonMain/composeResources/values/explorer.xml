@@ -1,0 +1,87 @@
+<resources>
+    <string name="explorer_open">Explore open source</string>
+    <string name="explorer_entry_note">Live GitHub REST API repository search, offline cache, bookmarks, and optional token storage across all six targets.</string>
+
+    <string name="explorer_back">Back</string>
+    <string name="explorer_title">Open Source Explorer</string>
+    <string name="explorer_refresh">Refresh</string>
+    <string name="explorer_retry">Retry</string>
+    <string name="explorer_token_action">Token</string>
+    <string name="explorer_pull_hint_pull">Pull to refresh</string>
+    <string name="explorer_pull_hint_release">Release to refresh</string>
+    <string name="explorer_pull_hint_refreshing">Refreshing…</string>
+
+    <string name="explorer_tab_explore">Explore</string>
+    <string name="explorer_tab_bookmarks">Bookmarks</string>
+    <string name="explorer_search_label">Search repositories</string>
+    <string name="explorer_search_history">Recent searches</string>
+    <string name="explorer_search_submit">Search</string>
+    <string name="explorer_search_clear">Clear</string>
+    <string name="explorer_topic_kmp">KMP</string>
+    <string name="explorer_topic_compose">Compose</string>
+    <string name="explorer_topic_android">Android</string>
+    <string name="explorer_topic_kotlin">Kotlin</string>
+    <string name="explorer_sort_stars">Most stars</string>
+    <string name="explorer_sort_updated">Recently updated</string>
+    <string name="explorer_sort_forks">Most forks</string>
+
+    <string name="explorer_cache_banner">Showing cached data. Refresh to sync with GitHub.</string>
+    <string name="explorer_rate_limit_format">Quota: %1$d / %2$d</string>
+    <string name="explorer_rate_limit_unknown">Quota: unauthenticated</string>
+    <string name="explorer_total_results_format">%1$s results</string>
+    <string name="explorer_loading">Loading repositories…</string>
+    <string name="explorer_loading_more">Loading more…</string>
+    <string name="explorer_load_more">Load more</string>
+    <string name="explorer_empty_explore">No matching repositories found.</string>
+    <string name="explorer_empty_bookmarks">No bookmarked repositories yet. Bookmark items from the Explore list or detail page.</string>
+    <string name="explorer_bookmark_add">Bookmark</string>
+    <string name="explorer_bookmark_remove">Bookmarked</string>
+
+    <string name="explorer_updated_just_now">Updated just now</string>
+    <string name="explorer_updated_minutes_ago">Updated %1$d m ago</string>
+    <string name="explorer_updated_hours_ago">Updated %1$d h ago</string>
+    <string name="explorer_updated_days_ago">Updated %1$d d ago</string>
+    <string name="explorer_updated_on_date">Updated %1$s</string>
+
+    <string name="explorer_detail_loading">Loading repository details…</string>
+    <string name="explorer_detail_overview">Overview</string>
+    <string name="explorer_detail_stats_stars">Stars</string>
+    <string name="explorer_detail_stats_forks">Forks</string>
+    <string name="explorer_detail_stats_issues">Open issues</string>
+    <string name="explorer_detail_stats_watchers">Watchers</string>
+    <string name="explorer_detail_branch">Default branch: %1$s</string>
+    <string name="explorer_detail_license">License: %1$s</string>
+    <string name="explorer_detail_license_none">Unspecified</string>
+    <string name="explorer_detail_archived">Archived repository</string>
+    <string name="explorer_detail_topics">Topics</string>
+    <string name="explorer_detail_releases">Recent releases</string>
+    <string name="explorer_detail_releases_empty">No published releases.</string>
+    <string name="explorer_detail_prerelease">Pre-release</string>
+    <string name="explorer_detail_contributors">Top contributors</string>
+    <string name="explorer_detail_contributors_empty">Contributor list unavailable.</string>
+    <string name="explorer_detail_contributions_format">%1$d commits</string>
+    <string name="explorer_detail_fetched_at">Synced at %1$s</string>
+    <string name="explorer_detail_partial_notice">Some secondary sections failed to load (%1$s). Showing available data.</string>
+
+    <string name="explorer_token_dialog_title">GitHub Token (Optional)</string>
+    <string name="explorer_token_dialog_desc">Add a read-only personal access token to raise the rate limit from 60 to 5,000 requests/hour. Never add a Bearer prefix.</string>
+    <string name="explorer_token_storage_device">Storage: Device secure keystore / keychain.</string>
+    <string name="explorer_token_storage_memory">Storage: Session memory only (cleared when closed).</string>
+    <string name="explorer_token_storage_unavailable">Device secure keystore is unavailable here; tokens will stay in session memory only.</string>
+    <string name="explorer_token_configured">Token is configured.</string>
+    <string name="explorer_token_input_label">Personal Access Token</string>
+    <string name="explorer_token_validation_error">Enter a valid token (10–256 printable ASCII chars, no spaces or Bearer prefix).</string>
+    <string name="explorer_token_save">Save token</string>
+    <string name="explorer_token_clear">Clear token</string>
+    <string name="explorer_dialog_close">Close</string>
+
+    <string name="explorer_issue_network">Network unavailable. Check your connection.</string>
+    <string name="explorer_issue_timeout">Request timed out.</string>
+    <string name="explorer_issue_unauthorized">GitHub rejected the token (401). Saved token was cleared.</string>
+    <string name="explorer_issue_rate_limited">GitHub rate limit reached. Add a token or retry later.</string>
+    <string name="explorer_issue_rate_limited_reset">GitHub rate limit reached. Resets at %1$s.</string>
+    <string name="explorer_issue_access_denied">Access denied by GitHub (403).</string>
+    <string name="explorer_issue_not_found">Repository not found (404).</string>
+    <string name="explorer_issue_invalid_response">Unexpected response format from GitHub.</string>
+    <string name="explorer_issue_upstream">GitHub returned HTTP %1$d.</string>
+</resources>

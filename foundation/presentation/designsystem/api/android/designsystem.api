@@ -1,0 +1,46 @@
+public final class io/github/jiangwz/krossforge/presentation/designsystem/KrossForgeLayout {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/jiangwz/krossforge/presentation/designsystem/KrossForgeLayout;
+	public static final field horizontalGutterFraction F
+	public final fun getContentMaxWidth-D9Ej5fM ()F
+	public final fun getExpandedWindowMinWidth-D9Ej5fM ()F
+	public final fun getMediumWindowMinWidth-D9Ej5fM ()F
+	public final fun getMinimumPaneWidth-D9Ej5fM ()F
+}
+
+public final class io/github/jiangwz/krossforge/presentation/designsystem/KrossForgeScrollbars_androidKt {
+	public static final fun KrossForgeColumnScrollbar (Landroidx/compose/foundation/ScrollState;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KrossForgeLazyListScrollbar (Landroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/jiangwz/krossforge/presentation/designsystem/KrossForgeSpacing {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/jiangwz/krossforge/presentation/designsystem/KrossForgeSpacing;
+	public final fun getExtraLarge-D9Ej5fM ()F
+	public final fun getExtraSmall-D9Ej5fM ()F
+	public final fun getLarge-D9Ej5fM ()F
+	public final fun getMedium-D9Ej5fM ()F
+	public final fun getSmall-D9Ej5fM ()F
+}
+
+public final class io/github/jiangwz/krossforge/presentation/designsystem/KrossForgeThemeKt {
+	public static final fun KrossForgeTheme (ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/jiangwz/krossforge/presentation/designsystem/KrossForgeTokensKt {
+	public static final fun getKrossForgeShapes ()Landroidx/compose/material3/Shapes;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/designsystem/WindowWidthClass : java/lang/Enum {
+	public static final field Compact Lio/github/jiangwz/krossforge/presentation/designsystem/WindowWidthClass;
+	public static final field Expanded Lio/github/jiangwz/krossforge/presentation/designsystem/WindowWidthClass;
+	public static final field Medium Lio/github/jiangwz/krossforge/presentation/designsystem/WindowWidthClass;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/jiangwz/krossforge/presentation/designsystem/WindowWidthClass;
+	public static fun values ()[Lio/github/jiangwz/krossforge/presentation/designsystem/WindowWidthClass;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/designsystem/WindowWidthClassKt {
+	public static final fun windowWidthClass-0680j_4 (F)Lio/github/jiangwz/krossforge/presentation/designsystem/WindowWidthClass;
+}
+

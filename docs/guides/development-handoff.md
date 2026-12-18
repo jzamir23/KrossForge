@@ -1,0 +1,65 @@
+# 开发交接与后续建议
+
+当前项目版本为 **1.0.0**，已完成 [Phase 4 工程验收](../platform-support/v1.0-validation.md)。先读 [README](../../README.md)、[模块边界](../architecture/module-boundaries.md) 与 [ADR 0011](../adr/0011-github-explorer-and-client-architecture.md)；新增产品遵循[新产品接入指南](product-onboarding.md)；改构建、规则或 CI 时再读 [开发者指南](developer-guide.md)、[静态检查指南](static-analysis.md)、[持续集成](ci.md) 与 [ADR 0010](../adr/0010-engineering-toolchain-and-ci.md)。[原始需求 V1.0](../architecture/requirements-v1.0.md) 是长期目标，不是已实现清单。
+
+当前主构建共 19 个有效 Gradle 模块，包含六个宿主与十三个共享模块。两个 iOS 工程由 Xcode 构建。Terminal 入口为 `products/terminal/app`，独立宿主位于 `apps/terminal*App`。各平台测试与限制见 [V1.0 实施计划](../architecture/v1.0-terminal-plan.md)。产品隔离与公共 API 决策见 [ADR 0012](../adr/0012-v10-terminal-product-and-api-stability.md)。
+
+编辑页保存凭据时传入用户确认的目标快照，检测到过期编辑时提示重新打开。浏览器历史仅携带路由及 UUID，凭据不进入路由或可恢复状态。目标与历史订阅会立即响应本实例写入，订阅期间每 5 秒重读一次共享存储，宿主销毁时关闭平台并取消巡检。
+
+## V0.3.0 已验收的工程基线（提交 `22c92a3`）
+
+- **当时的十个有效 Gradle 模块**：Android、Desktop、Web 三个应用模块；Logging、Preferences、Security、Design System、Explorer Domain、Explorer Data、Showcase 七个共享模块。iOS 是原生 Xcode 宿主，链接静态 `KrossForgeShared`（附带 `-lsqlite3`），不计入 Gradle 模块；`build-logic` 是 included build，同样不计入。
+- **Showcase 与客户端全栈**：保留主题、中英日共享文案与自适应布局，首页切换为持久化主题/语言（`AppPreferences`），并提供进入 **GitHub Explorer**（`HomeRoute` → `ExplorerListRoute` → `ExplorerDetailRoute`）的 Compose Navigation 2.10.0 路由（Wasm 通过 `bindToBrowserNavigation()` 绑定浏览器历史栈）。
+- **DI、网络与本地缓存**：`ShowcaseApp` 通过 `ShowcaseScopeViewModel` 跨配置变更保留 `explorerDataModule` 与 `showcaseExplorerModule` 的局部 `KoinApplication`（在宿主 `onCleared()` 关闭；测试覆写路径经 `DisposableEffect` 释放）；Ktor 3.6.2 全 6 端直连 `https://api.github.com`；非 Web 端采用 SQLDelight 2.4.1（`AndroidSqliteDriver` / `NativeSqliteDriver` / `sqlite-driver` + `sqlite-jdbc`）持久化列表缓存、详情 ETag 与本地收藏，Web 端写入 `AppPreferences`；搜索历史通过 Domain `ExplorerSearchHistoryStore` 与 `PreferencesSearchHistoryStore` 隔离在 Data 层；头像由 Coil 3.6.3 + 无参 `KtorNetworkFetcherFactory()` 加载。
+- **凭据安全边界**：`SecureStorage` 位于 `:foundation:core:security`。可选 GitHub PAT（`ghp_` / `github_pat_`）在 Android/iOS/Desktop 经系统安全存储持久化，在 Web 退化为会话内存（`SessionMemory`）。收到 `401` 自动清除已存 PAT 并提示重输；部分子端点失败保留主数据并通过 `partialIssue` 降级提示。
+
+### V0.3 验证边界与缺口
+
+- **全端补齐验证（2026-12-10，提交 `22c92a3`）**：
+  - 本机质量与全端共享单测：`./gradlew qualityCheck` 通过（10 模块 / 14 项目依赖 / 8 Wasm 闭包，Detekt 基线保持 3 条，`:build-logic:convention:test` 20/20）；7 模块单测 `jvmTest` **65/65**（含三语 `VersionBadgeTest`，在 macOS / Windows 11 / Debian 13 均实跑通过）、`testAndroidHostTest` **52/52**、`iosSimulatorArm64Test` **51/51**、`wasmJsBrowserTest` **53/53**、Node `bootstrap.test.cjs` **18/18**。
+  - Android：`GT6-CAR`（设备报告 `release=16` / `SDK 33`，`2000x1200 @ 320dpi`）与 `Pixel_10_Pro(AVD)`（Android 17 / API 37）均通过 **17/17** `connectedDebugAndroidTest`，双端安装最新 Debug APK 冷启动单条首帧日志并截屏确认 `V0.3.0` 徽标；`GT6-CAR` 完成真机实网列表截图、`401` 失效令牌自动清理与 `AndroidKeyStore` 跨重启 PAT 恢复/清理（`PID 3819 → 14357`，恢复 `29 / 30` 认证配额）。
+  - iOS：`iPhone 17 Pro`（iOS 26.4.1）模拟器构建、冷启动存活（PID `71810`）、OSLog 单条首帧日志与 `V0.3.0` 截图通过；`iPhone 13 Pro`（iOS 27.2.1）真机签名构建、`codesign --verify --deep --strict`、`devicectl` 安装与存活、无新增崩溃报告、`idevicesyslog` 单条首帧日志通过，并补验真机手工实网列表/详情（`orphytype/glint`、`whereareme/FireFlyCCW`）与 device-only Keychain 跨重启 PAT 恢复/清理（`PID 48230 → 48266`）（`idevicescreenshot` 因 iOS 27 无 `screenshotr` 服务受限）。
+  - macOS Desktop：产出 `.app`（`ad-hoc` 签名及 234 资源校验通过）与 91 MB `KrossForge-1.0.0.dmg`（`hdiutil verify VALID`）；`.app` 输出单条首帧日志、生成 `explorer.db`，并补验已打包 `.app` GUI 手工列表/详情（`badoo/Reaktive`、`realm/realm-kotlin`）与 `login.keychain-db` 跨重启 PAT 恢复/清理（`PID 8892 → 20108`）。
+  - Windows 11 x64（`$WINDOWS_HOST`）：产出 `KrossForge-0.3.0.msi` 并以管理员 `msiexec /i /qn` 完成常规静默安装（写入 `Program Files` 与卸载注册表 `KrossForge | 0.3.0`）；交互 **Session 1** 下完成 Credential Manager 双进程读写清理、已安装 `KrossForge.exe` 10 秒存活、单条首帧日志、SQLite 创建、stderr 零 Skiko 报错，并截取交互桌面确认新版图标与 `V0.3.0`；已安装应用库完成匿名搜索（详情遇同 IP `RateLimited`）。
+  - Linux 桌面（Codex 云端 Debian 13 x86-64）：产出并解包 `krossforge_0.3.0_amd64.deb`，Xvfb 下输出单条首帧日志、创建 SQLite 并截取 `V0.3.0` 首页与 Explorer 跳转画面；`bwrap` 隔离用户总线与 GNOME Keyring 跨进程读写清理通过；打包运行时完成匿名搜索与 `JetBrains/kotlin` 详情请求。
+  - Web / Wasm：生产分发通过；Chrome 实跑首页 `V0.3.0`、单条首帧日志、`ExplorerListRoute` 实网列表（20 条）与 `ExplorerDetailRoute/SnapKit/Masonry` 详情头像截图；Safari 27.2 在配额重置后实测 `ready=true`、`#app.lang="zh-Hans"`、单条首帧日志、0 告警/0 错误/0 rejection，并完成 `ExplorerListRoute`（20 条）与 `ExplorerDetailRoute/JetBrains/kotlin` 实网详情。
+  - 云端 CI 与打包（提交 `22c92a3`）：`CI`**4/4**、`Platforms`**4/4**、手动 `Package`**4/4** 全绿，生成并上传 4 份未签名分发产物。
+- 仍待补齐的验证缺口：Linux 容器外常规 root `dpkg -i` 安装、真实桌面 GPU 渲染与设备级 Secret Service 跨重启恢复；Windows/Linux 桌面真实应用 UI 内跨重启 PAT 恢复（双进程凭据冒烟已通过）；`iPhone 13 Pro` 远端命令行截屏（iOS 27 无 `screenshotr` 服务）；Firefox、无障碍读屏、DMG 实际安装；Android API 24–32 与 iOS 15–26.3 低版本运行；Release 签名、公证、R8 与 TestFlight 分发验证。 [V0.3 验证记录](../platform-support/v0.3-validation.md)
+
+## 架构设计交接
+
+- 新增产品时先确定业务端口、宿主能力和资源所有者。[产品装配设计](../adr/0008-product-composition-and-contracts.md)
+- 改凭据行为时区分 Showcase UI 提示/`401` 清理策略、`DefaultExplorerTokenStore` 修订号控制，以及 `:foundation:core:security` 按 `(service, account)` 隔离的系统后端。改持久化格式（SQLDelight 表、`PreferencesSearchHistoryStore` 或 `AppPreferences` 缓存键）时检查升级与降级兼容，详见 [组合根与资源生命周期](../architecture/module-boundaries.md#组合根与资源生命周期)。
+
+## 工程化交接
+
+- **提交前运行 `./gradlew qualityCheck`**：汇总架构检查、三语文案键与占位符检查、5 个 Foundation 模块 `checkKotlinAbi`、ktlint、Detekt 与 `build-logic` 单元测试。`ktlintFormat` 会改写源码，运行后必须检查 `git diff`；Detekt 新增发现必须修复，不得放入 `config/detekt/baseline.xml`；仅在契约变更经评审且目标齐全时用相应模块的 `updateKotlinAbi` 更新。改动门禁或升级 Kotlin 后执行 `python3 build-logic/test_foundation_abi.py`，复核缺失目标保护与 API 变更拦截。
+- **`build-logic` 是 included build**：与主构建共用 `gradle/libs.versions.toml`，升级 Kotlin 或 AGP 时优先运行 `:build-logic:convention:test checkArchitecture`。
+- **Detekt 为 `light` 分析模式**：只做语法级分析，由 `DetektInputProvider` 规约扫描范围，详见[静态检查指南](static-analysis.md)。
+- **CI 与门禁**：三层工作流已在 Phase 3 同步纳入 Foundation ABI 基线检查、Terminal 四端构建与 `package.yml` 产品选择参数，历史运行结果见 [V1.0 验收记录](../platform-support/v1.0-validation.md)；后续持续稳定后可由仓库管理员按需在 GitHub 配置 required status checks（不以代码改动仓库设置）。
+
+## 继续开发时的关键陷阱
+
+- **工具链与签名**：使用 JDK 21 daemon/toolchain、JVM 17 bytecode；`agp = 9.3.1` 与 Kotlin `2.4.21` / Gradle `9.5.0` 对齐；Coil `KtorNetworkFetcherFactory()` 在 `showcase` 中保持无参调用，避免将 `io.ktor.client.*` 直接泄漏出 Data 模块。
+- **iOS**：仅 Command Line Tools 不够；静态 Framework `KrossForgeShared` 需在 Xcode 工程 Debug/Release `OTHER_LDFLAGS` 保留 `-lsqlite3`；个人 Team ID 仅放各自宿主下由 Git 忽略的 `Signing.local.xcconfig`。
+- **宿主副作用**：共享语言不写全局 Locale、`AppleLanguages` 或 Navigator；Android 系统栏由宿主根据最新主题设置。Web 挂载于 `#app`，文案预读成功且正文首帧有效绘制后才提交 Ready；日志统一通过注入的 `AppLogger`，绝不记录 PAT 或未脱敏响应体。
+- **Android 兼容**：`mipmap-nodpi` + `drawable-v26` 自适应图标；保留 `junit4.v2` `createAndroidComposeRule` 并关注测试前后 `SharedPreferences` 清理避免偏好污染用例独立性。
+
+## V1.0.0 交接与后续工作
+
+1. **回归基线**。代码提交 `c82d956` 的三层 CI 均已通过。标签 `v1.0.0` 包含[验收记录](../platform-support/v1.0-validation.md)和 5 个 Foundation 模块的 ABI 基线。
+   - 两个产品共用 Design System 的 `KrossForgeLazyListScrollbar` 和 `KrossForgeColumnScrollbar`。改动时同时检查列表、编辑页和窄屏滚动容器。
+   - Safari 27.2 已通过复测。两个 Web 宿主均在解包 Skiko 后处理 JS 到 Wasm 的尾调用。升级 Compose、Skiko 或压缩器时，按[Web 验收记录](../platform-support/v1.0-validation.md#web)复核压缩产物、首屏和输入后的实际画面。
+   - Android 默认网络观察器已改为按网络身份处理回调。Pixel API 37 修复版的前台断网、恢复、切网及离线冷启动均通过。GT6-CAR 的 Wi-Fi 断开与恢复来自修复前的实测。发布前如需同一构建的双设备证据，需补测车机。
+   - macOS 打包应用已通过 GUI 操作、Keychain 跨进程恢复与清除、SQLite 完整性检查。
+   - iPhone 开发描述文件有有效期，后续真机验证需核对签名状态。Windows MSI 已安装并通过 Session 1 验收，复测窗口时需核对启动器的子进程。Codex 云端 Debian 13 已完成 DEB 解包、Xvfb 交互和隔离密钥环验收。重连时使用当前会话「Set up SSH」提供的完整环境 ID 和主机指纹，保留 `%n` 以传递原始大小写。
+2. **其余平台环境与发布补验**：在真实桌面 Linux 验证常规 `dpkg -i` 安装、真实 GPU 会话与 Secret Service 跨重启恢复（并按需补验 Windows/Linux 应用 UI 内 PAT 跨重启恢复）；补充 Firefox、无障碍读屏、DMG 实际安装与低版本设备验证。
+3. **发布签名与分发准备**：按目标分发渠道补齐 Android Release R8/签名、macOS 公证、Windows 代码签名与 iOS TestFlight / App Store 构建。
+
+## 下一产品
+
+V1.1 Workbench（AI / LLM 接口工作台）已通过设计评审和 Phase 0 传输原型验证。用户确认首版面向开发者调试接口，验证流式响应、错误和耗时，手动对比两次结果。
+
+1. 先读[需求与验收标准](../architecture/v1.1-workbench-requirements.md)中的 A/B 示例和 W01–W15，再核对 [ADR 0013](../adr/0013-workbench-request-diagnostics.md)。
+2. Phase 1 已合并。下一阶段操作前，先核对[实施计划](../architecture/v1.1-workbench-plan.md)中的传输验证记录与 Phase 2 范围。产品实例持有一个 `createChatExecutor` 返回的执行器，传入当前服务与凭据解析函数，按 `runId` 停止，销毁时关闭。单次 POST、解析、期限与释放已接入，Phase 2 再实现真实凭据槽及历史代际。Phase 1 已复测 Pixel API 37 和 Safari 27.2。用 `RunSnapshot` 和 `RunComparison` 比较原始结果，复用前通过 `RequestReuse` 校验草稿与确认。目标版本只在改址时递增，配置修订另存。Phase 2 继续补存储事务内来源与历史代际校验，不把内存原文写入摘要。
+3. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。

@@ -1,0 +1,124 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.jiangwz.krossforge:krossforge-foundation-presentation-appframe>
+final enum class io.github.jiangwz.krossforge.presentation.appframe/AppLanguage : kotlin/Enum<io.github.jiangwz.krossforge.presentation.appframe/AppLanguage> { // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage|null[0]
+    enum entry Chinese // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.Chinese|null[0]
+    enum entry English // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.English|null[0]
+    enum entry Japanese // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.Japanese|null[0]
+
+    final val entries // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.jiangwz.krossforge.presentation.appframe/AppLanguage> // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val resourcePrefix // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.resourcePrefix|{}resourcePrefix[0]
+        final fun <get-resourcePrefix>(): kotlin/String // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.resourcePrefix.<get-resourcePrefix>|<get-resourcePrefix>(){}[0]
+    final val tag // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.tag|{}tag[0]
+        final fun <get-tag>(): kotlin/String // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.tag.<get-tag>|<get-tag>(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.jiangwz.krossforge.presentation.appframe/AppLanguage // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.jiangwz.krossforge.presentation.appframe/AppLanguage> // io.github.jiangwz.krossforge.presentation.appframe/AppLanguage.values|values#static(){}[0]
+}
+
+final enum class io.github.jiangwz.krossforge.presentation.appframe/LanguageMode : kotlin/Enum<io.github.jiangwz.krossforge.presentation.appframe/LanguageMode> { // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode|null[0]
+    enum entry Chinese // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode.Chinese|null[0]
+    enum entry English // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode.English|null[0]
+    enum entry Japanese // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode.Japanese|null[0]
+    enum entry System // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode.System|null[0]
+
+    final val entries // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.jiangwz.krossforge.presentation.appframe/LanguageMode> // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.jiangwz.krossforge.presentation.appframe/LanguageMode // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.jiangwz.krossforge.presentation.appframe/LanguageMode> // io.github.jiangwz.krossforge.presentation.appframe/LanguageMode.values|values#static(){}[0]
+}
+
+final enum class io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase : kotlin/Enum<io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase> { // io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase|null[0]
+    enum entry Failed // io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase.Failed|null[0]
+    enum entry Loading // io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase.Loading|null[0]
+    enum entry Ready // io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase.Ready|null[0]
+
+    final val entries // io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase> // io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase // io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase> // io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase.values|values#static(){}[0]
+}
+
+final enum class io.github.jiangwz.krossforge.presentation.appframe/ThemeMode : kotlin/Enum<io.github.jiangwz.krossforge.presentation.appframe/ThemeMode> { // io.github.jiangwz.krossforge.presentation.appframe/ThemeMode|null[0]
+    enum entry Dark // io.github.jiangwz.krossforge.presentation.appframe/ThemeMode.Dark|null[0]
+    enum entry Light // io.github.jiangwz.krossforge.presentation.appframe/ThemeMode.Light|null[0]
+    enum entry System // io.github.jiangwz.krossforge.presentation.appframe/ThemeMode.System|null[0]
+
+    final val entries // io.github.jiangwz.krossforge.presentation.appframe/ThemeMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.jiangwz.krossforge.presentation.appframe/ThemeMode> // io.github.jiangwz.krossforge.presentation.appframe/ThemeMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.jiangwz.krossforge.presentation.appframe/ThemeMode // io.github.jiangwz.krossforge.presentation.appframe/ThemeMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.jiangwz.krossforge.presentation.appframe/ThemeMode> // io.github.jiangwz.krossforge.presentation.appframe/ThemeMode.values|values#static(){}[0]
+}
+
+final class io.github.jiangwz.krossforge.presentation.appframe/AppStartupSession { // io.github.jiangwz.krossforge.presentation.appframe/AppStartupSession|null[0]
+    constructor <init>(io.github.jiangwz.krossforge.core.logging/AppLogger, kotlin/Function0<kotlin/Boolean> = ...) // io.github.jiangwz.krossforge.presentation.appframe/AppStartupSession.<init>|<init>(io.github.jiangwz.krossforge.core.logging.AppLogger;kotlin.Function0<kotlin.Boolean>){}[0]
+    constructor <init>(io.github.jiangwz.krossforge.core.logging/AppLogger, kotlin/String, kotlin/String, kotlin/Function0<kotlin/Boolean> = ...) // io.github.jiangwz.krossforge.presentation.appframe/AppStartupSession.<init>|<init>(io.github.jiangwz.krossforge.core.logging.AppLogger;kotlin.String;kotlin.String;kotlin.Function0<kotlin.Boolean>){}[0]
+
+    final val logger // io.github.jiangwz.krossforge.presentation.appframe/AppStartupSession.logger|{}logger[0]
+        final fun <get-logger>(): io.github.jiangwz.krossforge.core.logging/AppLogger // io.github.jiangwz.krossforge.presentation.appframe/AppStartupSession.logger.<get-logger>|<get-logger>(){}[0]
+
+    final fun reportFirstFrame(kotlin/String) // io.github.jiangwz.krossforge.presentation.appframe/AppStartupSession.reportFirstFrame|reportFirstFrame(kotlin.String){}[0]
+}
+
+final class io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState { // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState|null[0]
+    final val displayedLanguageTag // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState.displayedLanguageTag|{}displayedLanguageTag[0]
+        final fun <get-displayedLanguageTag>(): kotlin/String? // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState.displayedLanguageTag.<get-displayedLanguageTag>|<get-displayedLanguageTag>(){}[0]
+    final val phase // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState.phase|{}phase[0]
+        final fun <get-phase>(): io.github.jiangwz.krossforge.presentation.appframe/TextResourcePhase // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState.phase.<get-phase>|<get-phase>(){}[0]
+    final val requestedLanguageTag // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState.requestedLanguageTag|{}requestedLanguageTag[0]
+        final fun <get-requestedLanguageTag>(): kotlin/String // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState.requestedLanguageTag.<get-requestedLanguageTag>|<get-requestedLanguageTag>(){}[0]
+    final val retry // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState.retry|{}retry[0]
+        final fun <get-retry>(): kotlin/Function0<kotlin/Unit> // io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState.retry.<get-retry>|<get-retry>(){}[0]
+}
+
+final class io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources { // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources|null[0]
+    constructor <init>(io.github.jiangwz.krossforge.presentation.appframe/AppLanguage?, io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState) // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.<init>|<init>(io.github.jiangwz.krossforge.presentation.appframe.AppLanguage?;io.github.jiangwz.krossforge.presentation.appframe.AppTextResourceState){}[0]
+
+    final val displayedLanguage // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.displayedLanguage|{}displayedLanguage[0]
+        final fun <get-displayedLanguage>(): io.github.jiangwz.krossforge.presentation.appframe/AppLanguage? // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.displayedLanguage.<get-displayedLanguage>|<get-displayedLanguage>(){}[0]
+    final val hostState // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.hostState|{}hostState[0]
+        final fun <get-hostState>(): io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.hostState.<get-hostState>|<get-hostState>(){}[0]
+
+    final fun component1(): io.github.jiangwz.krossforge.presentation.appframe/AppLanguage? // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.component1|component1(){}[0]
+    final fun component2(): io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.component2|component2(){}[0]
+    final fun copy(io.github.jiangwz.krossforge.presentation.appframe/AppLanguage? = ..., io.github.jiangwz.krossforge.presentation.appframe/AppTextResourceState = ...): io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.copy|copy(io.github.jiangwz.krossforge.presentation.appframe.AppLanguage?;io.github.jiangwz.krossforge.presentation.appframe.AppTextResourceState){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources.toString|toString(){}[0]
+}
+
+final val io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_array$stableprop // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_array$stableprop|#static{}io_github_jiangwz_krossforge_appframe_generated_resources_Res_array$stableprop[0]
+final val io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_drawable$stableprop // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_drawable$stableprop|#static{}io_github_jiangwz_krossforge_appframe_generated_resources_Res_drawable$stableprop[0]
+final val io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_font$stableprop // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_font$stableprop|#static{}io_github_jiangwz_krossforge_appframe_generated_resources_Res_font$stableprop[0]
+final val io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_plurals$stableprop // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_plurals$stableprop|#static{}io_github_jiangwz_krossforge_appframe_generated_resources_Res_plurals$stableprop[0]
+final val io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_string$stableprop // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_string$stableprop|#static{}io_github_jiangwz_krossforge_appframe_generated_resources_Res_string$stableprop[0]
+final val io.github.jiangwz.krossforge.presentation.appframe/LocalAppLanguage // io.github.jiangwz.krossforge.presentation.appframe/LocalAppLanguage|{}LocalAppLanguage[0]
+    final fun <get-LocalAppLanguage>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.jiangwz.krossforge.presentation.appframe/AppLanguage> // io.github.jiangwz.krossforge.presentation.appframe/LocalAppLanguage.<get-LocalAppLanguage>|<get-LocalAppLanguage>(){}[0]
+final val io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_AppStartupSession$stableprop // io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_AppStartupSession$stableprop|#static{}io_github_jiangwz_krossforge_presentation_appframe_AppStartupSession$stableprop[0]
+final val io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_AppTextResourceState$stableprop // io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_AppTextResourceState$stableprop|#static{}io_github_jiangwz_krossforge_presentation_appframe_AppTextResourceState$stableprop[0]
+final val io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_PreparedTextResources$stableprop // io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_PreparedTextResources$stableprop|#static{}io_github_jiangwz_krossforge_presentation_appframe_PreparedTextResources$stableprop[0]
+
+final fun (androidx.compose.ui/Modifier).io.github.jiangwz.krossforge.presentation.appframe/reportFirstDraw(io.github.jiangwz.krossforge.presentation.appframe/AppStartupSession, kotlin/String, androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // io.github.jiangwz.krossforge.presentation.appframe/reportFirstDraw|reportFirstDraw@androidx.compose.ui.Modifier(io.github.jiangwz.krossforge.presentation.appframe.AppStartupSession;kotlin.String;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_array$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_array$stableprop_getter|io_github_jiangwz_krossforge_appframe_generated_resources_Res_array$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_drawable$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_drawable$stableprop_getter|io_github_jiangwz_krossforge_appframe_generated_resources_Res_drawable$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_font$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_font$stableprop_getter|io_github_jiangwz_krossforge_appframe_generated_resources_Res_font$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_plurals$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_plurals$stableprop_getter|io_github_jiangwz_krossforge_appframe_generated_resources_Res_plurals$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_string$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.appframe.generated.resources/io_github_jiangwz_krossforge_appframe_generated_resources_Res_string$stableprop_getter|io_github_jiangwz_krossforge_appframe_generated_resources_Res_string$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/baseStringResources(kotlin.collections/Map<kotlin/String, org.jetbrains.compose.resources/StringResource>): kotlin.collections/Map<kotlin/String, org.jetbrains.compose.resources/StringResource> // io.github.jiangwz.krossforge.presentation.appframe/baseStringResources|baseStringResources(kotlin.collections.Map<kotlin.String,org.jetbrains.compose.resources.StringResource>){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_AppStartupSession$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_AppStartupSession$stableprop_getter|io_github_jiangwz_krossforge_presentation_appframe_AppStartupSession$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_AppTextResourceState$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_AppTextResourceState$stableprop_getter|io_github_jiangwz_krossforge_presentation_appframe_AppTextResourceState$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_PreparedTextResources$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.presentation.appframe/io_github_jiangwz_krossforge_presentation_appframe_PreparedTextResources$stableprop_getter|io_github_jiangwz_krossforge_presentation_appframe_PreparedTextResources$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/localizedResource(kotlin.collections/Map<kotlin/String, org.jetbrains.compose.resources/StringResource>, org.jetbrains.compose.resources/StringResource, io.github.jiangwz.krossforge.presentation.appframe/AppLanguage): org.jetbrains.compose.resources/StringResource // io.github.jiangwz.krossforge.presentation.appframe/localizedResource|localizedResource(kotlin.collections.Map<kotlin.String,org.jetbrains.compose.resources.StringResource>;org.jetbrains.compose.resources.StringResource;io.github.jiangwz.krossforge.presentation.appframe.AppLanguage){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/rememberPreparedTextResources(kotlin.collections/Map<kotlin/String, org.jetbrains.compose.resources/StringResource>, io.github.jiangwz.krossforge.presentation.appframe/AppLanguage, io.github.jiangwz.krossforge.core.logging/AppLogger?, kotlin/String?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.jiangwz.krossforge.presentation.appframe/PreparedTextResources // io.github.jiangwz.krossforge.presentation.appframe/rememberPreparedTextResources|rememberPreparedTextResources(kotlin.collections.Map<kotlin.String,org.jetbrains.compose.resources.StringResource>;io.github.jiangwz.krossforge.presentation.appframe.AppLanguage;io.github.jiangwz.krossforge.core.logging.AppLogger?;kotlin.String?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/resolveAppLanguage(io.github.jiangwz.krossforge.presentation.appframe/LanguageMode, kotlin/String): io.github.jiangwz.krossforge.presentation.appframe/AppLanguage // io.github.jiangwz.krossforge.presentation.appframe/resolveAppLanguage|resolveAppLanguage(io.github.jiangwz.krossforge.presentation.appframe.LanguageMode;kotlin.String){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/scopedStringResource(kotlin.collections/Map<kotlin/String, org.jetbrains.compose.resources/StringResource>, org.jetbrains.compose.resources/StringResource, kotlin/Array<out kotlin/Any>..., androidx.compose.runtime/Composer?, kotlin/Int): kotlin/String // io.github.jiangwz.krossforge.presentation.appframe/scopedStringResource|scopedStringResource(kotlin.collections.Map<kotlin.String,org.jetbrains.compose.resources.StringResource>;org.jetbrains.compose.resources.StringResource;kotlin.Array<out|kotlin.Any>...;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.github.jiangwz.krossforge.presentation.appframe/systemLanguageTag(androidx.compose.runtime/Composer?, kotlin/Int): kotlin/String // io.github.jiangwz.krossforge.presentation.appframe/systemLanguageTag|systemLanguageTag(androidx.compose.runtime.Composer?;kotlin.Int){}[0]

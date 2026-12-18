@@ -1,0 +1,53 @@
+<resources>
+    <string name="badge_version">V%1$s</string>
+    <string name="showcase_title">KrossForge Showcase</string>
+    <string name="showcase_subtitle">A shared Kotlin &amp; Compose starting point, built to adapt.</string>
+    <string name="window_width_class_format">Window width class: %1$s · %2$s</string>
+    <string name="width_class_compact">Compact</string>
+    <string name="width_class_medium">Medium</string>
+    <string name="width_class_expanded">Expanded</string>
+    <string name="layout_two_columns">Two columns</string>
+    <string name="layout_single_column">Single column</string>
+
+    <string name="section_running_here">Running here</string>
+    <string name="platform_info_note">Platform information is supplied by this application&apos;s host entry point.</string>
+
+    <string name="section_make_it_yours">Make it yours</string>
+    <string name="label_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="appearance_note">System follows the host&apos;s appearance preference.</string>
+
+    <string name="label_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_en">English</string>
+    <string name="language_zh">中文</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_note">System follows the host locale. You can also choose English, Chinese, or Japanese.</string>
+
+    <string name="interactions_count">Interactions: %1$d</string>
+    <string name="action_increment">Increment</string>
+    <string name="action_reset">Reset</string>
+    <string name="reset_note">Reset clears the count and keeps your appearance and language choices.</string>
+
+    <string name="section_foundation">Foundation</string>
+    <string name="foundation_design_system_title">Design system</string>
+    <string name="foundation_design_system_desc">Semantic light and dark colors, typography, spacing and shape tokens.</string>
+    <string name="foundation_adaptive_title">Adaptive layout</string>
+    <string name="foundation_adaptive_breakpoints">Compact below %1$d dp. Medium from %1$d dp. Expanded from %2$d dp.</string>
+    <string name="foundation_adaptive_desc">Panes share the available width. Narrow panes and larger text use one column.</string>
+    <string name="foundation_presentation_title">Shared presentation</string>
+    <string name="foundation_presentation_desc">Saveable UI state and callback-driven screens, without service dependencies.</string>
+
+    <string name="section_targets">Six platform targets</string>
+    <string name="target_android">Android</string>
+    <string name="target_ios">iOS</string>
+    <string name="target_windows">Windows</string>
+    <string name="target_macos">macOS</string>
+    <string name="target_linux">Linux</string>
+    <string name="target_web">Web · Wasm</string>
+    <string name="targets_note">These are project targets, not a verification checklist. Build and runtime validation are required on each platform.</string>
+
+    <string name="footer_tagline">One shared foundation. Platform-specific entry points.</string>
+</resources>

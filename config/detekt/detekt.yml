@@ -1,0 +1,59 @@
+# Detekt 项目配置，叠加在 --build-upon-default-config 之上，只写与默认值不同的规则。
+# 每项调整都注明原因；规则取舍的背景见 docs/guides/static-analysis.md。
+# 已有的复杂度类发现冻结在 baseline.xml，新增代码不得再引入同类发现。
+config:
+  validation: true
+  warningsAsErrors: false
+
+complexity:
+  CyclomaticComplexMethod:
+    # 测试夹具按场景逐分支铺陈，不受复杂度限制。
+    excludes: ['**/src/test/**', '**/src/*Test/**']
+  LongMethod:
+    # Compose 页面按布局块声明，行数天然偏长；条件复杂度仍由其他规则约束。
+    ignoreAnnotated: ['Composable']
+    # 测试按场景铺陈数据，不受行数限制。
+    excludes: ['**/src/test/**', '**/src/*Test/**']
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Composable']
+
+coroutines:
+  GlobalCoroutineUsage:
+    # 项目规则：协程遵守结构化并发，不使用 GlobalScope。
+    active: true
+
+naming:
+  FunctionNaming:
+    # Compose 的 @Composable 函数使用 PascalCase。
+    ignoreAnnotated: ['Composable']
+    # JNA 绑定接口（均以 Api 结尾）的方法名必须与动态库导出符号一致。
+    excludeClassPattern: '.*Api'
+  TopLevelPropertyNaming:
+    # 项目沿用 PascalCase 常量（如 DefaultMinThumbFraction）；测试夹具常量不强制。
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+    excludes: ['**/src/test/**', '**/src/*Test/**']
+
+style:
+  ForbiddenImport:
+    # 项目规则：应用日志统一经组合根注入的 AppLogger（ADR 0003），产品代码不直接调用平台日志。
+    active: true
+    forbiddenImports: ['android.util.Log', 'platform.Foundation.NSLog']
+  MagicNumber:
+    # 既有字面量多为协议边界、校验上限与 SQL 列序号，就近书写比具名常量更易读。
+    active: false
+  MaxLineLength:
+    maxLineLength: 140
+    # 测试里的 JSON 与断言行不强制折行。
+    excludes: ['**/src/test/**', '**/src/*Test/**']
+  ReturnCount:
+    excludeGuardClauses: true
+    excludes: ['**/src/test/**', '**/src/*Test/**']
+  StringShouldBeRawString:
+    # 测试里的转义 JSON 与现有风格一致，不强制改写为原始字符串。
+    active: false
+  WildcardImport:
+    # 由 ktlint 的 no-wildcard-imports 统一管理，白名单只在 .editorconfig 维护一处。
+    active: false
+  SerialVersionUIDInSerializableClass:
+    # 仅 build-logic 的配置缓存传输对象实现 Serializable，随构建缓存失效，不跨版本持久化。
+    active: false

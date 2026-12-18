@@ -1,0 +1,6 @@
+KrossForge
+
+This source distribution includes the Gradle Wrapper from the Gradle project.
+The original notices in gradlew, gradlew.bat and the license in
+gradle/wrapper/gradle-wrapper.jar (META-INF/LICENSE) are retained.
+Gradle project: https://gradle.org/

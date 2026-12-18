@@ -1,0 +1,58 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.jiangwz.krossforge:krossforge-foundation-presentation-designsystem>
+final enum class io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass : kotlin/Enum<io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass> { // io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass|null[0]
+    enum entry Compact // io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass.Compact|null[0]
+    enum entry Expanded // io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass.Expanded|null[0]
+    enum entry Medium // io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass.Medium|null[0]
+
+    final val entries // io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass> // io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass // io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass> // io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass.values|values#static(){}[0]
+}
+
+final object io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout { // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout|null[0]
+    final const val horizontalGutterFraction // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.horizontalGutterFraction|{}horizontalGutterFraction[0]
+        final fun <get-horizontalGutterFraction>(): kotlin/Float // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.horizontalGutterFraction.<get-horizontalGutterFraction>|<get-horizontalGutterFraction>(){}[0]
+
+    final val contentMaxWidth // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.contentMaxWidth|{}contentMaxWidth[0]
+        final fun <get-contentMaxWidth>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.contentMaxWidth.<get-contentMaxWidth>|<get-contentMaxWidth>(){}[0]
+    final val expandedWindowMinWidth // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.expandedWindowMinWidth|{}expandedWindowMinWidth[0]
+        final fun <get-expandedWindowMinWidth>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.expandedWindowMinWidth.<get-expandedWindowMinWidth>|<get-expandedWindowMinWidth>(){}[0]
+    final val mediumWindowMinWidth // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.mediumWindowMinWidth|{}mediumWindowMinWidth[0]
+        final fun <get-mediumWindowMinWidth>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.mediumWindowMinWidth.<get-mediumWindowMinWidth>|<get-mediumWindowMinWidth>(){}[0]
+    final val minimumPaneWidth // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.minimumPaneWidth|{}minimumPaneWidth[0]
+        final fun <get-minimumPaneWidth>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLayout.minimumPaneWidth.<get-minimumPaneWidth>|<get-minimumPaneWidth>(){}[0]
+}
+
+final object io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing { // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing|null[0]
+    final val extraLarge // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.extraLarge|{}extraLarge[0]
+        final fun <get-extraLarge>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.extraLarge.<get-extraLarge>|<get-extraLarge>(){}[0]
+    final val extraSmall // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.extraSmall|{}extraSmall[0]
+        final fun <get-extraSmall>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.extraSmall.<get-extraSmall>|<get-extraSmall>(){}[0]
+    final val large // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.large|{}large[0]
+        final fun <get-large>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.large.<get-large>|<get-large>(){}[0]
+    final val medium // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.medium|{}medium[0]
+        final fun <get-medium>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.medium.<get-medium>|<get-medium>(){}[0]
+    final val small // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.small|{}small[0]
+        final fun <get-small>(): androidx.compose.ui.unit/Dp // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeSpacing.small.<get-small>|<get-small>(){}[0]
+}
+
+final val io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeShapes // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeShapes|{}KrossForgeShapes[0]
+    final fun <get-KrossForgeShapes>(): androidx.compose.material3/Shapes // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeShapes.<get-KrossForgeShapes>|<get-KrossForgeShapes>(){}[0]
+final val io.github.jiangwz.krossforge.presentation.designsystem/io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeLayout$stableprop // io.github.jiangwz.krossforge.presentation.designsystem/io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeLayout$stableprop|#static{}io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeLayout$stableprop[0]
+final val io.github.jiangwz.krossforge.presentation.designsystem/io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeSpacing$stableprop // io.github.jiangwz.krossforge.presentation.designsystem/io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeSpacing$stableprop|#static{}io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeSpacing$stableprop[0]
+
+final fun io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeColumnScrollbar(androidx.compose.foundation/ScrollState, androidx.compose.ui/Modifier?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeColumnScrollbar|KrossForgeColumnScrollbar(androidx.compose.foundation.ScrollState;androidx.compose.ui.Modifier?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLazyListScrollbar(androidx.compose.foundation.lazy/LazyListState, androidx.compose.ui/Modifier?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeLazyListScrollbar|KrossForgeLazyListScrollbar(androidx.compose.foundation.lazy.LazyListState;androidx.compose.ui.Modifier?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeTheme(kotlin/Boolean, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.jiangwz.krossforge.presentation.designsystem/KrossForgeTheme|KrossForgeTheme(kotlin.Boolean;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.jiangwz.krossforge.presentation.designsystem/io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeLayout$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.presentation.designsystem/io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeLayout$stableprop_getter|io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeLayout$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.presentation.designsystem/io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeSpacing$stableprop_getter(): kotlin/Int // io.github.jiangwz.krossforge.presentation.designsystem/io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeSpacing$stableprop_getter|io_github_jiangwz_krossforge_presentation_designsystem_KrossForgeSpacing$stableprop_getter(){}[0]
+final fun io.github.jiangwz.krossforge.presentation.designsystem/windowWidthClass(androidx.compose.ui.unit/Dp): io.github.jiangwz.krossforge.presentation.designsystem/WindowWidthClass // io.github.jiangwz.krossforge.presentation.designsystem/windowWidthClass|windowWidthClass(androidx.compose.ui.unit.Dp){}[0]

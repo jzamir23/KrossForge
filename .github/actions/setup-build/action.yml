@@ -1,0 +1,20 @@
+name: 准备构建环境
+description: 安装 Temurin JDK 21 并配置 Gradle；调用前必须先执行 actions/checkout。
+
+# JDK 与 Gradle 相关的第三方 Action 在此固定到提交 SHA（注释为对应版本），升级时只改这一处；
+# checkout 与 upload-artifact 在各工作流中同样固定到提交 SHA，升级时需全局替换，见 docs/guides/ci.md。
+runs:
+  using: composite
+  steps:
+    - name: 安装 JDK 21
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    # 缓存使用开源的 basic 实现；默认的 enhanced 依赖商业缓存服务，其条款尚未评估，不启用。
+    # 该 Action 校验 Wrapper JAR，Gradle 分发 ZIP 由 Wrapper 按 distributionSha256Sum 校验。
+    - name: 配置 Gradle
+      uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      with:
+        cache-provider: basic

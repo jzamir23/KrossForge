@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 动态私网地址由 Endpoint 校验，探测客户端禁止跟随跳转。 -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -1,0 +1,30 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.jiangwz.krossforge:krossforge-foundation-core-preferences>
+abstract interface io.github.jiangwz.krossforge.core.preferences/AppPreferences { // io.github.jiangwz.krossforge.core.preferences/AppPreferences|null[0]
+    abstract fun clear() // io.github.jiangwz.krossforge.core.preferences/AppPreferences.clear|clear(){}[0]
+    abstract fun getString(kotlin/String): kotlin/String? // io.github.jiangwz.krossforge.core.preferences/AppPreferences.getString|getString(kotlin.String){}[0]
+    abstract fun putString(kotlin/String, kotlin/String) // io.github.jiangwz.krossforge.core.preferences/AppPreferences.putString|putString(kotlin.String;kotlin.String){}[0]
+    abstract fun remove(kotlin/String) // io.github.jiangwz.krossforge.core.preferences/AppPreferences.remove|remove(kotlin.String){}[0]
+}
+
+final class io.github.jiangwz.krossforge.core.preferences/InMemoryAppPreferences : io.github.jiangwz.krossforge.core.preferences/AppPreferences { // io.github.jiangwz.krossforge.core.preferences/InMemoryAppPreferences|null[0]
+    constructor <init>() // io.github.jiangwz.krossforge.core.preferences/InMemoryAppPreferences.<init>|<init>(){}[0]
+
+    final fun clear() // io.github.jiangwz.krossforge.core.preferences/InMemoryAppPreferences.clear|clear(){}[0]
+    final fun getString(kotlin/String): kotlin/String? // io.github.jiangwz.krossforge.core.preferences/InMemoryAppPreferences.getString|getString(kotlin.String){}[0]
+    final fun putString(kotlin/String, kotlin/String) // io.github.jiangwz.krossforge.core.preferences/InMemoryAppPreferences.putString|putString(kotlin.String;kotlin.String){}[0]
+    final fun remove(kotlin/String) // io.github.jiangwz.krossforge.core.preferences/InMemoryAppPreferences.remove|remove(kotlin.String){}[0]
+}
+
+// Targets: [ios]
+final fun io.github.jiangwz.krossforge.core.preferences/createAppPreferences(kotlin/String): io.github.jiangwz.krossforge.core.preferences/AppPreferences // io.github.jiangwz.krossforge.core.preferences/createAppPreferences|createAppPreferences(kotlin.String){}[0]
+
+// Targets: [wasmJs]
+final fun io.github.jiangwz.krossforge.core.preferences/createAppPreferences(kotlin/String, kotlin.collections/Set<kotlin/String> = ...): io.github.jiangwz.krossforge.core.preferences/AppPreferences // io.github.jiangwz.krossforge.core.preferences/createAppPreferences|createAppPreferences(kotlin.String;kotlin.collections.Set<kotlin.String>){}[0]

@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ShowcaseScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable private fun InteractionCard</ID>
+    <ID>MatchingDeclarationName:AppLocale.kt:AppLanguage</ID>
+    <ID>TooGenericExceptionCaught:AppLocale.wasmJs.kt:failure: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

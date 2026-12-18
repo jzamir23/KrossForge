@@ -1,0 +1,71 @@
+CREATE TABLE endpoint (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    url TEXT NOT NULL,
+    interval_seconds INTEGER NOT NULL,
+    timeout_millis INTEGER NOT NULL,
+    slow_millis INTEGER NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    has_device_token INTEGER NOT NULL DEFAULT 0,
+    credential_generation INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE probe_record (
+    sequence INTEGER NOT NULL PRIMARY KEY,
+    endpoint_id TEXT NOT NULL REFERENCES endpoint(id),
+    status TEXT NOT NULL,
+    checked_at INTEGER NOT NULL,
+    latency INTEGER NOT NULL,
+    http_status INTEGER,
+    transport_failure TEXT
+);
+
+CREATE INDEX probe_by_endpoint_time ON probe_record(endpoint_id, checked_at DESC, sequence DESC);
+
+selectEndpointStates:
+SELECT id, name, url, interval_seconds, timeout_millis, slow_millis, notes, has_device_token, credential_generation
+FROM endpoint ORDER BY id;
+
+selectEndpointStateById:
+SELECT id, name, url, interval_seconds, timeout_millis, slow_millis, notes, has_device_token, credential_generation
+FROM endpoint WHERE id = ?;
+
+updateEndpoint:
+UPDATE endpoint
+SET name = ?, url = ?, interval_seconds = ?, timeout_millis = ?, slow_millis = ?, notes = ?,
+    has_device_token = ?, credential_generation = ?
+WHERE id = ?;
+
+insertEndpointIfAbsent:
+INSERT OR IGNORE INTO endpoint (
+    id, name, url, interval_seconds, timeout_millis, slow_millis, notes, has_device_token, credential_generation
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateDeviceTokenState:
+UPDATE endpoint
+SET has_device_token = ?
+WHERE id = ? AND credential_generation = ?;
+
+deleteEndpoint:
+DELETE FROM endpoint WHERE id = ?;
+
+selectHistory:
+SELECT status, checked_at, latency, http_status, transport_failure FROM probe_record
+WHERE endpoint_id = ? ORDER BY checked_at DESC, sequence DESC;
+
+lookupEndpoint:
+SELECT id FROM endpoint WHERE id = ? AND url = ?;
+
+appendRecord:
+INSERT INTO probe_record (endpoint_id, status, checked_at, latency, http_status, transport_failure)
+VALUES (?, ?, ?, ?, ?, ?);
+
+trimHistory:
+DELETE FROM probe_record WHERE sequence IN (
+    SELECT sequence FROM probe_record WHERE endpoint_id = :id
+    ORDER BY checked_at DESC, sequence DESC LIMIT -1 OFFSET :keep
+);
+
+deleteRecords:
+DELETE FROM probe_record WHERE endpoint_id = ?;

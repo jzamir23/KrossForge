@@ -1,0 +1,19 @@
+public abstract interface class io/github/jiangwz/krossforge/core/preferences/AppPreferences {
+	public abstract fun clear ()V
+	public abstract fun getString (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun putString (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun remove (Ljava/lang/String;)V
+}
+
+public final class io/github/jiangwz/krossforge/core/preferences/AppPreferences_androidKt {
+	public static final fun createAppPreferences (Landroid/content/Context;Ljava/lang/String;)Lio/github/jiangwz/krossforge/core/preferences/AppPreferences;
+}
+
+public final class io/github/jiangwz/krossforge/core/preferences/InMemoryAppPreferences : io/github/jiangwz/krossforge/core/preferences/AppPreferences {
+	public fun <init> ()V
+	public fun clear ()V
+	public fun getString (Ljava/lang/String;)Ljava/lang/String;
+	public fun putString (Ljava/lang/String;Ljava/lang/String;)V
+	public fun remove (Ljava/lang/String;)V
+}
+

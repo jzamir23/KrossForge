@@ -1,0 +1,98 @@
+# 手动打包：在各自的原生系统上生成未签名的桌面安装包与 Web 分发，供下载验证。
+# 不签名、不公证、不发布，也不读取任何密钥；产物只保留 14 天。
+name: Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: '待打包的产品'
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - showcase
+          - terminal
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: 桌面安装包（${{ matrix.os }}）
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-26]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      # 只构建当前 OS 的格式：Linux 为 DEB，Windows 为 MSI，macOS 为 DMG。
+      - name: 打包 Showcase（当前系统格式）
+        if: ${{ inputs.product == 'all' || inputs.product == 'showcase' }}
+        run: ./gradlew :apps:desktopApp:packageDistributionForCurrentOS --console=plain
+      - name: 上传 Showcase 安装包
+        if: ${{ inputs.product == 'all' || inputs.product == 'showcase' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: krossforge-desktop-${{ matrix.os }}
+          path: |
+            apps/desktopApp/build/compose/binaries/main/deb/*.deb
+            apps/desktopApp/build/compose/binaries/main/msi/*.msi
+            apps/desktopApp/build/compose/binaries/main/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+      - name: 打包 Terminal（当前系统格式）
+        if: ${{ inputs.product == 'all' || inputs.product == 'terminal' }}
+        run: ./gradlew :apps:terminalDesktopApp:packageDistributionForCurrentOS --console=plain
+      - name: 上传 Terminal 安装包
+        if: ${{ inputs.product == 'all' || inputs.product == 'terminal' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: krossforge-terminal-desktop-${{ matrix.os }}
+          path: |
+            apps/terminalDesktopApp/build/compose/binaries/main/deb/*.deb
+            apps/terminalDesktopApp/build/compose/binaries/main/msi/*.msi
+            apps/terminalDesktopApp/build/compose/binaries/main/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  web:
+    name: Web 生产分发
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - name: 构建 Showcase 生产分发
+        if: ${{ inputs.product == 'all' || inputs.product == 'showcase' }}
+        run: ./gradlew :apps:webApp:wasmJsBrowserDistribution --console=plain
+      - name: 上传 Showcase 分发目录
+        if: ${{ inputs.product == 'all' || inputs.product == 'showcase' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: krossforge-web
+          path: apps/webApp/build/dist/wasmJs/productionExecutable
+          if-no-files-found: error
+          retention-days: 14
+      - name: 构建 Terminal 生产分发
+        if: ${{ inputs.product == 'all' || inputs.product == 'terminal' }}
+        run: ./gradlew :apps:terminalWebApp:wasmJsBrowserDistribution --console=plain
+      - name: 上传 Terminal 分发目录
+        if: ${{ inputs.product == 'all' || inputs.product == 'terminal' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: krossforge-terminal-web
+          path: apps/terminalWebApp/build/dist/wasmJs/productionExecutable
+          if-no-files-found: error
+          retention-days: 14

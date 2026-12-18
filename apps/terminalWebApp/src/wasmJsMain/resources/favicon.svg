@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="faviconClip">
+      <rect width="1024" height="1024" rx="224" ry="224" />
+    </clipPath>
+    <linearGradient id="darkBg" x1="140" y1="80" x2="880" y2="940" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D111A" />
+      <stop offset="55%" stop-color="#131B2D" />
+      <stop offset="100%" stop-color="#1B2945" />
+    </linearGradient>
+    <radialGradient id="centerGlow" cx="512" cy="512" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2459A6" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#006A60" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0D111A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="pillarDarkGrad" x1="340" y1="306" x2="418" y2="718" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A8C7FF" />
+      <stop offset="50%" stop-color="#4A8BFF" />
+      <stop offset="100%" stop-color="#2459A6" />
+    </linearGradient>
+    <linearGradient id="upperArmGrad" x1="454" y1="504" x2="672" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="55%" stop-color="#2BD9C5" />
+      <stop offset="100%" stop-color="#B5FFF3" />
+    </linearGradient>
+    <linearGradient id="lowerArmGrad" x1="472" y1="496" x2="674" y2="708" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCEAFF" />
+      <stop offset="48%" stop-color="#6EA6FF" />
+      <stop offset="100%" stop-color="#2459A6" />
+    </linearGradient>
+    <clipPath id="upperCapsuleClip">
+      <path d="M 435 480 L 627 302 A 41 41 0 1 1 683 362 L 491 540 A 41 41 0 1 1 435 480 Z" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#faviconClip)">
+    <rect width="1024" height="1024" fill="url(#darkBg)" />
+    <rect width="1024" height="1024" fill="url(#centerGlow)" />
+
+    <!-- 极细工程刻度外环，强化开发者工具质感且保持安全边距 -->
+    <circle cx="512" cy="512" r="292" fill="none" stroke="#AAC7FF" stroke-opacity="0.11" stroke-width="3" />
+
+    <!-- 垂直主干胶囊 -->
+    <rect x="336" y="304" width="84" height="416" rx="42" fill="url(#pillarDarkGrad)" />
+
+    <!-- 上锻造臂 -->
+    <path d="M 464 510 L 656 332" stroke="url(#upperArmGrad)" stroke-width="82" stroke-linecap="round" fill="none" />
+
+    <!-- 严格裁剪在上锻造臂内部的前景压合阴影 -->
+    <g clip-path="url(#upperCapsuleClip)">
+      <path d="M 476 492 L 660 690" stroke="#06101E" stroke-opacity="0.42" stroke-width="102" stroke-linecap="round" fill="none" />
+    </g>
+
+    <!-- 下支撑臂 -->
+    <path d="M 476 492 L 660 690" stroke="url(#lowerArmGrad)" stroke-width="82" stroke-linecap="round" fill="none" />
+
+    <!-- 节点铆点微光，呼应跨端汇合枢纽 -->
+    <circle cx="474" cy="494" r="13" fill="#FFFFFF" fill-opacity="0.92" />
+  </g>
+</svg>

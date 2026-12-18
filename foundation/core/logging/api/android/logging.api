@@ -1,0 +1,26 @@
+public abstract interface class io/github/jiangwz/krossforge/core/logging/AppLogger {
+	public abstract fun log (Lio/github/jiangwz/krossforge/core/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+}
+
+public final class io/github/jiangwz/krossforge/core/logging/AppLoggerKt {
+	public static final fun debug (Lio/github/jiangwz/krossforge/core/logging/AppLogger;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public static final fun error (Lio/github/jiangwz/krossforge/core/logging/AppLogger;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public static final fun info (Lio/github/jiangwz/krossforge/core/logging/AppLogger;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public static final fun warn (Lio/github/jiangwz/krossforge/core/logging/AppLogger;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+}
+
+public final class io/github/jiangwz/krossforge/core/logging/KermitAppLoggerKt {
+	public static final fun createPlatformAppLogger (Lio/github/jiangwz/krossforge/core/logging/LogLevel;)Lio/github/jiangwz/krossforge/core/logging/AppLogger;
+	public static synthetic fun createPlatformAppLogger$default (Lio/github/jiangwz/krossforge/core/logging/LogLevel;ILjava/lang/Object;)Lio/github/jiangwz/krossforge/core/logging/AppLogger;
+}
+
+public final class io/github/jiangwz/krossforge/core/logging/LogLevel : java/lang/Enum {
+	public static final field Debug Lio/github/jiangwz/krossforge/core/logging/LogLevel;
+	public static final field Error Lio/github/jiangwz/krossforge/core/logging/LogLevel;
+	public static final field Info Lio/github/jiangwz/krossforge/core/logging/LogLevel;
+	public static final field Warn Lio/github/jiangwz/krossforge/core/logging/LogLevel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/jiangwz/krossforge/core/logging/LogLevel;
+	public static fun values ()[Lio/github/jiangwz/krossforge/core/logging/LogLevel;
+}
+

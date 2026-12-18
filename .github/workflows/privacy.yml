@@ -1,0 +1,35 @@
+name: Privacy
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: privacy-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 校验并解包固定版本的 Gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o scanner.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scanner.tar.gz' | sha256sum --check
+          mkdir privacy-bin
+          tar -xzf scanner.tar.gz -C privacy-bin gitleaks
+          echo "$RUNNER_TEMP/privacy-bin" >> "$GITHUB_PATH"
+      - name: 检查文件与提交历史（含纯文档改动）
+        run: |
+          python3 -B .github/scripts/test_privacy.py
+          python3 -B .github/scripts/check_privacy.py --history

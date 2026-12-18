@@ -1,0 +1,91 @@
+public final class io/github/jiangwz/krossforge/presentation/appframe/AppLanguage : java/lang/Enum {
+	public static final field Chinese Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;
+	public static final field English Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;
+	public static final field Japanese Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getResourcePrefix ()Ljava/lang/String;
+	public final fun getTag ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;
+	public static fun values ()[Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/AppLanguageKt {
+	public static final fun baseStringResources (Ljava/util/Map;)Ljava/util/Map;
+	public static final fun getLocalAppLanguage ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun localizedResource (Ljava/util/Map;Lorg/jetbrains/compose/resources/StringResource;Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;)Lorg/jetbrains/compose/resources/StringResource;
+	public static final fun resolveAppLanguage (Lio/github/jiangwz/krossforge/presentation/appframe/LanguageMode;Ljava/lang/String;)Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;
+	public static final fun scopedStringResource (Ljava/util/Map;Lorg/jetbrains/compose/resources/StringResource;[Ljava/lang/Object;Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/AppLanguage_jvmKt {
+	public static final fun systemLanguageTag (Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/AppStartupSession {
+	public static final field $stable I
+	public fun <init> (Lio/github/jiangwz/krossforge/core/logging/AppLogger;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lio/github/jiangwz/krossforge/core/logging/AppLogger;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/jiangwz/krossforge/core/logging/AppLogger;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lio/github/jiangwz/krossforge/core/logging/AppLogger;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLogger ()Lio/github/jiangwz/krossforge/core/logging/AppLogger;
+	public final fun reportFirstFrame (Ljava/lang/String;)V
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/AppStartupSessionKt {
+	public static final fun reportFirstDraw (Landroidx/compose/ui/Modifier;Lio/github/jiangwz/krossforge/presentation/appframe/AppStartupSession;Ljava/lang/String;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/AppTextResourceState {
+	public static final field $stable I
+	public final fun getDisplayedLanguageTag ()Ljava/lang/String;
+	public final fun getPhase ()Lio/github/jiangwz/krossforge/presentation/appframe/TextResourcePhase;
+	public final fun getRequestedLanguageTag ()Ljava/lang/String;
+	public final fun getRetry ()Lkotlin/jvm/functions/Function0;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/AppTextResources_jvmKt {
+	public static final fun rememberPreparedTextResources (Ljava/util/Map;Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;Lio/github/jiangwz/krossforge/core/logging/AppLogger;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Lio/github/jiangwz/krossforge/presentation/appframe/PreparedTextResources;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/LanguageMode : java/lang/Enum {
+	public static final field Chinese Lio/github/jiangwz/krossforge/presentation/appframe/LanguageMode;
+	public static final field English Lio/github/jiangwz/krossforge/presentation/appframe/LanguageMode;
+	public static final field Japanese Lio/github/jiangwz/krossforge/presentation/appframe/LanguageMode;
+	public static final field System Lio/github/jiangwz/krossforge/presentation/appframe/LanguageMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/jiangwz/krossforge/presentation/appframe/LanguageMode;
+	public static fun values ()[Lio/github/jiangwz/krossforge/presentation/appframe/LanguageMode;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/PreparedTextResources {
+	public static final field $stable I
+	public fun <init> (Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;Lio/github/jiangwz/krossforge/presentation/appframe/AppTextResourceState;)V
+	public final fun component1 ()Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;
+	public final fun component2 ()Lio/github/jiangwz/krossforge/presentation/appframe/AppTextResourceState;
+	public final fun copy (Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;Lio/github/jiangwz/krossforge/presentation/appframe/AppTextResourceState;)Lio/github/jiangwz/krossforge/presentation/appframe/PreparedTextResources;
+	public static synthetic fun copy$default (Lio/github/jiangwz/krossforge/presentation/appframe/PreparedTextResources;Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;Lio/github/jiangwz/krossforge/presentation/appframe/AppTextResourceState;ILjava/lang/Object;)Lio/github/jiangwz/krossforge/presentation/appframe/PreparedTextResources;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplayedLanguage ()Lio/github/jiangwz/krossforge/presentation/appframe/AppLanguage;
+	public final fun getHostState ()Lio/github/jiangwz/krossforge/presentation/appframe/AppTextResourceState;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/TextResourcePhase : java/lang/Enum {
+	public static final field Failed Lio/github/jiangwz/krossforge/presentation/appframe/TextResourcePhase;
+	public static final field Loading Lio/github/jiangwz/krossforge/presentation/appframe/TextResourcePhase;
+	public static final field Ready Lio/github/jiangwz/krossforge/presentation/appframe/TextResourcePhase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/jiangwz/krossforge/presentation/appframe/TextResourcePhase;
+	public static fun values ()[Lio/github/jiangwz/krossforge/presentation/appframe/TextResourcePhase;
+}
+
+public final class io/github/jiangwz/krossforge/presentation/appframe/ThemeMode : java/lang/Enum {
+	public static final field Dark Lio/github/jiangwz/krossforge/presentation/appframe/ThemeMode;
+	public static final field Light Lio/github/jiangwz/krossforge/presentation/appframe/ThemeMode;
+	public static final field System Lio/github/jiangwz/krossforge/presentation/appframe/ThemeMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/jiangwz/krossforge/presentation/appframe/ThemeMode;
+	public static fun values ()[Lio/github/jiangwz/krossforge/presentation/appframe/ThemeMode;
+}
+

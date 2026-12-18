@@ -1,0 +1,53 @@
+<resources>
+    <string name="ja_badge_version">V%1$s</string>
+    <string name="ja_showcase_title">KrossForge ショーケース</string>
+    <string name="ja_showcase_subtitle">さまざまな画面サイズに対応する、Kotlin と Compose の共通アプリ基盤です。</string>
+    <string name="ja_window_width_class_format">ウィンドウ幅の分類：%1$s · %2$s</string>
+    <string name="ja_width_class_compact">コンパクト (Compact)</string>
+    <string name="ja_width_class_medium">標準 (Medium)</string>
+    <string name="ja_width_class_expanded">ワイド (Expanded)</string>
+    <string name="ja_layout_two_columns">2 列レイアウト</string>
+    <string name="ja_layout_single_column">1 列レイアウト</string>
+
+    <string name="ja_section_running_here">実行環境</string>
+    <string name="ja_platform_info_note">プラットフォーム情報は各プラットフォームの起動処理から取得しています。</string>
+
+    <string name="ja_section_make_it_yours">表示設定と操作</string>
+    <string name="ja_label_appearance">外観</string>
+    <string name="ja_theme_system">システムに従う</string>
+    <string name="ja_theme_light">ライト</string>
+    <string name="ja_theme_dark">ダーク</string>
+    <string name="ja_appearance_note">「システムに従う」を選ぶと、端末の外観設定に合わせて切り替わります。</string>
+
+    <string name="ja_label_language">言語</string>
+    <string name="ja_language_system">システムに従う</string>
+    <string name="ja_language_en">English</string>
+    <string name="ja_language_zh">中文</string>
+    <string name="ja_language_ja">日本語</string>
+    <string name="ja_language_note">「システムに従う」では端末やブラウザーの言語設定を使用します。英語、中国語、日本語を手動で選ぶこともできます。</string>
+
+    <string name="ja_interactions_count">操作回数：%1$d</string>
+    <string name="ja_action_increment">増やす</string>
+    <string name="ja_action_reset">リセット</string>
+    <string name="ja_reset_note">リセットすると回数のみが 0 に戻り、外観と表示言語は変わりません。</string>
+
+    <string name="ja_section_foundation">基盤の構成</string>
+    <string name="ja_foundation_design_system_title">デザインシステム</string>
+    <string name="ja_foundation_design_system_desc">ライト・ダークの配色、文字スタイル、余白、形状を共通のデザイントークンで管理します。</string>
+    <string name="ja_foundation_adaptive_title">画面に合わせたレイアウト</string>
+    <string name="ja_foundation_adaptive_breakpoints">%1$d dp 未満はコンパクト、%1$d dp 以上は標準、%2$d dp 以上はワイドです。</string>
+    <string name="ja_foundation_adaptive_desc">使える幅に合わせて列を分け、幅が狭い場合や文字が大きい場合は 1 列で表示します。</string>
+    <string name="ja_foundation_presentation_title">共通プレゼンテーション層</string>
+    <string name="ja_foundation_presentation_desc">UI の状態は復元でき、画面の操作はコールバックで伝えます。画面はサービスに直接依存しません。</string>
+
+    <string name="ja_section_targets">6 つの対象プラットフォーム</string>
+    <string name="ja_target_android">Android</string>
+    <string name="ja_target_ios">iOS</string>
+    <string name="ja_target_windows">Windows</string>
+    <string name="ja_target_macos">macOS</string>
+    <string name="ja_target_linux">Linux</string>
+    <string name="ja_target_web">Web · Wasm</string>
+    <string name="ja_targets_note">ここに示すのは開発対象です。ビルドと動作はプラットフォームごとに確認する必要があります。</string>
+
+    <string name="ja_footer_tagline">アプリの基盤は共通。起動処理はプラットフォームごとに用意しています。</string>
+</resources>

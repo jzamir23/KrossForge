@@ -1,0 +1,84 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.jiangwz.krossforge:krossforge-foundation-core-security>
+final enum class io.github.jiangwz.krossforge.core.security/SecretRemoval : kotlin/Enum<io.github.jiangwz.krossforge.core.security/SecretRemoval> { // io.github.jiangwz.krossforge.core.security/SecretRemoval|null[0]
+    enum entry Absent // io.github.jiangwz.krossforge.core.security/SecretRemoval.Absent|null[0]
+    enum entry Replaced // io.github.jiangwz.krossforge.core.security/SecretRemoval.Replaced|null[0]
+    enum entry Unavailable // io.github.jiangwz.krossforge.core.security/SecretRemoval.Unavailable|null[0]
+
+    final val entries // io.github.jiangwz.krossforge.core.security/SecretRemoval.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.jiangwz.krossforge.core.security/SecretRemoval> // io.github.jiangwz.krossforge.core.security/SecretRemoval.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.jiangwz.krossforge.core.security/SecretRemoval // io.github.jiangwz.krossforge.core.security/SecretRemoval.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.jiangwz.krossforge.core.security/SecretRemoval> // io.github.jiangwz.krossforge.core.security/SecretRemoval.values|values#static(){}[0]
+}
+
+final enum class io.github.jiangwz.krossforge.core.security/SecureStorageMode : kotlin/Enum<io.github.jiangwz.krossforge.core.security/SecureStorageMode> { // io.github.jiangwz.krossforge.core.security/SecureStorageMode|null[0]
+    enum entry DeviceKeystore // io.github.jiangwz.krossforge.core.security/SecureStorageMode.DeviceKeystore|null[0]
+    enum entry SessionMemory // io.github.jiangwz.krossforge.core.security/SecureStorageMode.SessionMemory|null[0]
+
+    final val entries // io.github.jiangwz.krossforge.core.security/SecureStorageMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.jiangwz.krossforge.core.security/SecureStorageMode> // io.github.jiangwz.krossforge.core.security/SecureStorageMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.jiangwz.krossforge.core.security/SecureStorageMode // io.github.jiangwz.krossforge.core.security/SecureStorageMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.jiangwz.krossforge.core.security/SecureStorageMode> // io.github.jiangwz.krossforge.core.security/SecureStorageMode.values|values#static(){}[0]
+}
+
+abstract interface io.github.jiangwz.krossforge.core.security/SecureStorage { // io.github.jiangwz.krossforge.core.security/SecureStorage|null[0]
+    abstract val mode // io.github.jiangwz.krossforge.core.security/SecureStorage.mode|{}mode[0]
+        abstract fun <get-mode>(): io.github.jiangwz.krossforge.core.security/SecureStorageMode // io.github.jiangwz.krossforge.core.security/SecureStorage.mode.<get-mode>|<get-mode>(){}[0]
+
+    abstract suspend fun clear(): kotlin/Boolean // io.github.jiangwz.krossforge.core.security/SecureStorage.clear|clear(){}[0]
+    abstract suspend fun read(): io.github.jiangwz.krossforge.core.security/StoredSecret // io.github.jiangwz.krossforge.core.security/SecureStorage.read|read(){}[0]
+    abstract suspend fun save(kotlin/String): kotlin/Boolean // io.github.jiangwz.krossforge.core.security/SecureStorage.save|save(kotlin.String){}[0]
+    open suspend fun clearIfCurrent(io.github.jiangwz.krossforge.core.security/StoredSecret.Found): io.github.jiangwz.krossforge.core.security/SecretRemoval // io.github.jiangwz.krossforge.core.security/SecureStorage.clearIfCurrent|clearIfCurrent(io.github.jiangwz.krossforge.core.security.StoredSecret.Found){}[0]
+    open suspend fun saveForSession(kotlin/String): io.github.jiangwz.krossforge.core.security/StoredSecret.Found? // io.github.jiangwz.krossforge.core.security/SecureStorage.saveForSession|saveForSession(kotlin.String){}[0]
+}
+
+sealed interface io.github.jiangwz.krossforge.core.security/StoredSecret { // io.github.jiangwz.krossforge.core.security/StoredSecret|null[0]
+    final class Found : io.github.jiangwz.krossforge.core.security/StoredSecret { // io.github.jiangwz.krossforge.core.security/StoredSecret.Found|null[0]
+        constructor <init>(kotlin/String) // io.github.jiangwz.krossforge.core.security/StoredSecret.Found.<init>|<init>(kotlin.String){}[0]
+
+        final val value // io.github.jiangwz.krossforge.core.security/StoredSecret.Found.value|{}value[0]
+            final fun <get-value>(): kotlin/String // io.github.jiangwz.krossforge.core.security/StoredSecret.Found.value.<get-value>|<get-value>(){}[0]
+
+        final fun toString(): kotlin/String // io.github.jiangwz.krossforge.core.security/StoredSecret.Found.toString|toString(){}[0]
+    }
+
+    final object Missing : io.github.jiangwz.krossforge.core.security/StoredSecret { // io.github.jiangwz.krossforge.core.security/StoredSecret.Missing|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.jiangwz.krossforge.core.security/StoredSecret.Missing.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.jiangwz.krossforge.core.security/StoredSecret.Missing.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.jiangwz.krossforge.core.security/StoredSecret.Missing.toString|toString(){}[0]
+    }
+
+    final object Unavailable : io.github.jiangwz.krossforge.core.security/StoredSecret { // io.github.jiangwz.krossforge.core.security/StoredSecret.Unavailable|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.jiangwz.krossforge.core.security/StoredSecret.Unavailable.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.jiangwz.krossforge.core.security/StoredSecret.Unavailable.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.jiangwz.krossforge.core.security/StoredSecret.Unavailable.toString|toString(){}[0]
+    }
+}
+
+final class io.github.jiangwz.krossforge.core.security/InMemorySecureStorage : io.github.jiangwz.krossforge.core.security/SecureStorage { // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage|null[0]
+    constructor <init>() // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage.<init>|<init>(){}[0]
+
+    final val mode // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage.mode|{}mode[0]
+        final fun <get-mode>(): io.github.jiangwz.krossforge.core.security/SecureStorageMode // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage.mode.<get-mode>|<get-mode>(){}[0]
+
+    final suspend fun clear(): kotlin/Boolean // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage.clear|clear(){}[0]
+    final suspend fun clearIfCurrent(io.github.jiangwz.krossforge.core.security/StoredSecret.Found): io.github.jiangwz.krossforge.core.security/SecretRemoval // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage.clearIfCurrent|clearIfCurrent(io.github.jiangwz.krossforge.core.security.StoredSecret.Found){}[0]
+    final suspend fun read(): io.github.jiangwz.krossforge.core.security/StoredSecret // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage.read|read(){}[0]
+    final suspend fun save(kotlin/String): kotlin/Boolean // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage.save|save(kotlin.String){}[0]
+    final suspend fun saveForSession(kotlin/String): io.github.jiangwz.krossforge.core.security/StoredSecret.Found? // io.github.jiangwz.krossforge.core.security/InMemorySecureStorage.saveForSession|saveForSession(kotlin.String){}[0]
+}
+
+// Targets: [ios]
+final fun io.github.jiangwz.krossforge.core.security/createSecureStorage(kotlin/String, kotlin/String): io.github.jiangwz.krossforge.core.security/SecureStorage // io.github.jiangwz.krossforge.core.security/createSecureStorage|createSecureStorage(kotlin.String;kotlin.String){}[0]
+
+// Targets: [wasmJs]
+final fun io.github.jiangwz.krossforge.core.security/createSecureStorage(): io.github.jiangwz.krossforge.core.security/SecureStorage // io.github.jiangwz.krossforge.core.security/createSecureStorage|createSecureStorage(){}[0]

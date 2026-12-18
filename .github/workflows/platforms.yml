@@ -1,0 +1,93 @@
+# 平台矩阵：需要 macOS / Windows 或成本较高的检查，仅在阶段验收或发布前手动运行，不拦截 PR。
+# Android / Web / 静态检查等 Linux 门禁见 ci.yml，安装包见 package.yml。
+name: Platforms
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apple:
+    name: iOS 共享测试与宿主构建
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      # 项目的兼容工具链对齐 Xcode 26.4；runner 的默认 Xcode 更新，显式选择以免漂移。
+      - name: 选择 Xcode 26.4.1
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.4.1.app/Contents/Developer
+          xcodebuild -version
+      - name: iOS 模拟器共享测试、Foundation ABI 与 Framework 链接
+        run: >
+          ./gradlew
+          iosSimulatorArm64Test
+          :foundation:core:logging:checkKotlinAbi
+          :foundation:core:preferences:checkKotlinAbi
+          :foundation:core:security:checkKotlinAbi
+          :foundation:presentation:appframe:checkKotlinAbi
+          :foundation:presentation:designsystem:checkKotlinAbi
+          :products:showcase:linkDebugFrameworkIosSimulatorArm64
+          :products:terminal:app:linkDebugFrameworkIosSimulatorArm64
+          --console=plain
+      # 仅验证 Swift 宿主能链接 Framework 并构建，不启动应用，也不代替真机或模拟器上的交互验收。
+      - name: Swift 宿主构建（Showcase 模拟器，不签名）
+        run: >
+          xcodebuild
+          -project apps/iosApp/KrossForge.xcodeproj
+          -scheme KrossForge
+          -sdk iphonesimulator
+          -configuration Debug
+          CODE_SIGNING_ALLOWED=NO
+          build
+      - name: Swift 宿主构建（Terminal 模拟器，不签名）
+        run: >
+          xcodebuild
+          -project apps/terminalIosApp/KrossForgeTerminal.xcodeproj
+          -scheme KrossForgeTerminal
+          -sdk iphonesimulator
+          -configuration Debug
+          CODE_SIGNING_ALLOWED=NO
+          build
+
+  desktop:
+    name: Desktop / JVM（${{ matrix.os }}）
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-26]
+    defaults:
+      run:
+        # Windows 默认是 PowerShell，统一用 bash 才能直接执行 ./gradlew。
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - name: JVM 测试与桌面宿主编译
+        run: >
+          ./gradlew
+          jvmTest
+          :apps:desktopApp:compileKotlin
+          :apps:terminalDesktopApp:compileKotlin
+          --console=plain
+      - name: 上传测试报告
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-test-reports-${{ matrix.os }}
+          path: '**/build/reports/tests'
+          if-no-files-found: ignore
+          retention-days: 7

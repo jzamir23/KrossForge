@@ -1,0 +1,87 @@
+<resources>
+    <string name="ja_explorer_open">オープンソース探索</string>
+    <string name="ja_explorer_entry_note">GitHub REST API を使った 6 プラットフォーム共通のリポジトリ探索・オフラインキャッシュ・ブックマーク・任意のトークン保存。</string>
+
+    <string name="ja_explorer_back">戻る</string>
+    <string name="ja_explorer_title">オープンソース探索</string>
+    <string name="ja_explorer_refresh">更新</string>
+    <string name="ja_explorer_retry">再試行</string>
+    <string name="ja_explorer_token_action">トークン</string>
+    <string name="ja_explorer_pull_hint_pull">引き下げて更新</string>
+    <string name="ja_explorer_pull_hint_release">離して更新</string>
+    <string name="ja_explorer_pull_hint_refreshing">更新中…</string>
+
+    <string name="ja_explorer_tab_explore">探索</string>
+    <string name="ja_explorer_tab_bookmarks">ブックマーク</string>
+    <string name="ja_explorer_search_label">リポジトリを検索</string>
+    <string name="ja_explorer_search_history">最近の検索</string>
+    <string name="ja_explorer_search_submit">検索</string>
+    <string name="ja_explorer_search_clear">クリア</string>
+    <string name="ja_explorer_topic_kmp">KMP</string>
+    <string name="ja_explorer_topic_compose">Compose</string>
+    <string name="ja_explorer_topic_android">Android</string>
+    <string name="ja_explorer_topic_kotlin">Kotlin</string>
+    <string name="ja_explorer_sort_stars">スター順</string>
+    <string name="ja_explorer_sort_updated">更新順</string>
+    <string name="ja_explorer_sort_forks">フォーク順</string>
+
+    <string name="ja_explorer_cache_banner">オフラインキャッシュを表示中です。更新すると GitHub と同期します。</string>
+    <string name="ja_explorer_rate_limit_format">API 残り枠：%1$d / %2$d</string>
+    <string name="ja_explorer_rate_limit_unknown">未認証枠</string>
+    <string name="ja_explorer_total_results_format">合計 %1$s 件</string>
+    <string name="ja_explorer_loading">リポジトリを読み込み中…</string>
+    <string name="ja_explorer_loading_more">さらに読み込み中…</string>
+    <string name="ja_explorer_load_more">もっと読み込む</string>
+    <string name="ja_explorer_empty_explore">一致するリポジトリが見つかりません。</string>
+    <string name="ja_explorer_empty_bookmarks">ブックマークはまだありません。一覧または詳細画面から追加できます。</string>
+    <string name="ja_explorer_bookmark_add">保存</string>
+    <string name="ja_explorer_bookmark_remove">保存済み</string>
+
+    <string name="ja_explorer_updated_just_now">たった今更新</string>
+    <string name="ja_explorer_updated_minutes_ago">%1$d 分前に更新</string>
+    <string name="ja_explorer_updated_hours_ago">%1$d 時間前に更新</string>
+    <string name="ja_explorer_updated_days_ago">%1$d 日前に更新</string>
+    <string name="ja_explorer_updated_on_date">更新日 %1$s</string>
+
+    <string name="ja_explorer_detail_loading">リポジトリ詳細を読み込み中…</string>
+    <string name="ja_explorer_detail_overview">概要</string>
+    <string name="ja_explorer_detail_stats_stars">スター</string>
+    <string name="ja_explorer_detail_stats_forks">フォーク</string>
+    <string name="ja_explorer_detail_stats_issues">未解決 Issue</string>
+    <string name="ja_explorer_detail_stats_watchers">ウォッチャー</string>
+    <string name="ja_explorer_detail_branch">デフォルトブランチ：%1$s</string>
+    <string name="ja_explorer_detail_license">ライセンス：%1$s</string>
+    <string name="ja_explorer_detail_license_none">未指定</string>
+    <string name="ja_explorer_detail_archived">アーカイブ済み</string>
+    <string name="ja_explorer_detail_topics">トピック</string>
+    <string name="ja_explorer_detail_releases">最近のリリース</string>
+    <string name="ja_explorer_detail_releases_empty">公開されたリリースはありません。</string>
+    <string name="ja_explorer_detail_prerelease">プレリリース</string>
+    <string name="ja_explorer_detail_contributors">主なコントリビューター</string>
+    <string name="ja_explorer_detail_contributors_empty">コントリビューター情報はありません。</string>
+    <string name="ja_explorer_detail_contributions_format">%1$d コミット</string>
+    <string name="ja_explorer_detail_fetched_at">同期日時：%1$s</string>
+    <string name="ja_explorer_detail_partial_notice">一部の詳細データの取得に失敗しました（%1$s）。利用可能な情報を表示しています。</string>
+
+    <string name="ja_explorer_token_dialog_title">GitHub トークン（任意）</string>
+    <string name="ja_explorer_token_dialog_desc">読み取り専用の Personal Access Token を設定すると、API 上限が 1 時間 60 回から 5,000 回に引き上げられます。Bearer 接頭辞は付けずに入力してください。</string>
+    <string name="ja_explorer_token_storage_device">保存先：端末のセキュアキーストア（KeyStore / Keychain）。</string>
+    <string name="ja_explorer_token_storage_memory">保存先：セッションメモリのみ（閉じると消去されます）。</string>
+    <string name="ja_explorer_token_storage_unavailable">この環境ではセキュアキーストアを利用できないため、トークンはセッションメモリにのみ保持されます。</string>
+    <string name="ja_explorer_token_configured">トークンは設定済みです。</string>
+    <string name="ja_explorer_token_input_label">Personal Access Token</string>
+    <string name="ja_explorer_token_validation_error">有効なトークンを入力してください（10〜256 文字の ASCII 記号・英数字、空白や Bearer 接頭辞不可）。</string>
+    <string name="ja_explorer_token_save">トークンを保存</string>
+    <string name="ja_explorer_token_clear">トークンを削除</string>
+    <string name="ja_explorer_dialog_close">閉じる</string>
+
+    <string name="ja_explorer_issue_network">ネットワークに接続できません。接続を確認してください。</string>
+    <string name="ja_explorer_issue_timeout">リクエストがタイムアウトしました。</string>
+    <string name="ja_explorer_issue_unauthorized">トークンが拒否されました（401）。保存済みトークンを消去しました。</string>
+    <string name="ja_explorer_issue_rate_limited">GitHub API のレート制限に達しました。トークンを設定するか後ほど再試行してください。</string>
+    <string name="ja_explorer_issue_rate_limited_reset">GitHub API のレート制限に達しました。リセット時刻：%1$s。</string>
+    <string name="ja_explorer_issue_access_denied">GitHub へのアクセスが拒否されました（403）。</string>
+    <string name="ja_explorer_issue_not_found">リポジトリが見つかりません（404）。</string>
+    <string name="ja_explorer_issue_invalid_response">GitHub から無効な応答形式が返されました。</string>
+    <string name="ja_explorer_issue_upstream">GitHub サーバーが HTTP %1$d を返しました。</string>
+</resources>

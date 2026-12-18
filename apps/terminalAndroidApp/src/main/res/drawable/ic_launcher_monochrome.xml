@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Android 13+ Material You 单色主题图标剪影，仅保留清晰的三段胶囊主体 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 39.87,32.06 A 4.43,4.43 0 0 1 44.30,36.49 L 44.30,71.51 A 4.43,4.43 0 0 1 39.87,75.94 A 4.43,4.43 0 0 1 35.44,71.51 L 35.44,36.49 A 4.43,4.43 0 0 1 39.87,32.06 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 46.00,50.62 L 66.25,31.84 A 4.32,4.32 0 0 1 72.13,38.19 L 51.88,56.96 A 4.32,4.32 0 0 1 46.00,50.62 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 53.37,48.95 L 72.78,69.83 A 4.32,4.32 0 0 1 66.44,75.72 L 47.04,54.83 A 4.32,4.32 0 0 1 53.37,48.95 Z" />
+</vector>

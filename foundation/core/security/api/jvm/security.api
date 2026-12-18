@@ -1,0 +1,83 @@
+public final class io/github/jiangwz/krossforge/core/security/InMemorySecureStorage : io/github/jiangwz/krossforge/core/security/SecureStorage {
+	public fun <init> ()V
+	public fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun clearIfCurrent (Lio/github/jiangwz/krossforge/core/security/StoredSecret$Found;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getMode ()Lio/github/jiangwz/krossforge/core/security/SecureStorageMode;
+	public fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun save (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun saveForSession (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/jiangwz/krossforge/core/security/MacKeychainIdentity {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/jiangwz/krossforge/core/security/MacKeychainIdentity;
+	public static synthetic fun copy$default (Lio/github/jiangwz/krossforge/core/security/MacKeychainIdentity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/jiangwz/krossforge/core/security/MacKeychainIdentity;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppBundleName ()Ljava/lang/String;
+	public final fun getExecutableName ()Ljava/lang/String;
+	public final fun getSigningIdentifier ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/jiangwz/krossforge/core/security/SecretRemoval : java/lang/Enum {
+	public static final field Absent Lio/github/jiangwz/krossforge/core/security/SecretRemoval;
+	public static final field Replaced Lio/github/jiangwz/krossforge/core/security/SecretRemoval;
+	public static final field Unavailable Lio/github/jiangwz/krossforge/core/security/SecretRemoval;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/jiangwz/krossforge/core/security/SecretRemoval;
+	public static fun values ()[Lio/github/jiangwz/krossforge/core/security/SecretRemoval;
+}
+
+public abstract interface class io/github/jiangwz/krossforge/core/security/SecureStorage {
+	public abstract fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun clearIfCurrent (Lio/github/jiangwz/krossforge/core/security/StoredSecret$Found;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getMode ()Lio/github/jiangwz/krossforge/core/security/SecureStorageMode;
+	public abstract fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun save (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun saveForSession (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/jiangwz/krossforge/core/security/SecureStorage$DefaultImpls {
+	public static fun clearIfCurrent (Lio/github/jiangwz/krossforge/core/security/SecureStorage;Lio/github/jiangwz/krossforge/core/security/StoredSecret$Found;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun saveForSession (Lio/github/jiangwz/krossforge/core/security/SecureStorage;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/jiangwz/krossforge/core/security/SecureStorageMode : java/lang/Enum {
+	public static final field DeviceKeystore Lio/github/jiangwz/krossforge/core/security/SecureStorageMode;
+	public static final field SessionMemory Lio/github/jiangwz/krossforge/core/security/SecureStorageMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/jiangwz/krossforge/core/security/SecureStorageMode;
+	public static fun values ()[Lio/github/jiangwz/krossforge/core/security/SecureStorageMode;
+}
+
+public final class io/github/jiangwz/krossforge/core/security/SecureStorage_jvmKt {
+	public static final fun createSecureStorage (Ljava/lang/String;Ljava/lang/String;Lio/github/jiangwz/krossforge/core/security/MacKeychainIdentity;)Lio/github/jiangwz/krossforge/core/security/SecureStorage;
+}
+
+public abstract interface class io/github/jiangwz/krossforge/core/security/StoredSecret {
+}
+
+public final class io/github/jiangwz/krossforge/core/security/StoredSecret$Found : io/github/jiangwz/krossforge/core/security/StoredSecret {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getValue ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/jiangwz/krossforge/core/security/StoredSecret$Missing : io/github/jiangwz/krossforge/core/security/StoredSecret {
+	public static final field INSTANCE Lio/github/jiangwz/krossforge/core/security/StoredSecret$Missing;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/jiangwz/krossforge/core/security/StoredSecret$Unavailable : io/github/jiangwz/krossforge/core/security/StoredSecret {
+	public static final field INSTANCE Lio/github/jiangwz/krossforge/core/security/StoredSecret$Unavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
