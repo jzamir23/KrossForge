@@ -112,7 +112,9 @@ class SqlLedgerTest {
         assertEquals(0L, store.access { it.epoch })
         file.sql("DROP TRIGGER rollback_epoch")
         var lose = true
+        var refuseReopen = false
         val broken = SqlLedger(Dispatchers.IO, file.toString(), DesktopGuard(file.parent.resolve("locks"))) {
+            if (!lose && refuseReopen) error("核对连接不可用")
             val props = Properties().apply { setProperty("foreign_keys", "on") }
             val actual = JdbcSqliteDriver("jdbc:sqlite:$file", props, WorkbenchDatabase.Schema)
             object : SqlDriver by actual {
@@ -127,6 +129,10 @@ class SqlLedgerTest {
         }
         History(broken).clearHistory()
         assertEquals(1L, store.access { it.epoch })
+        lose = true
+        refuseReopen = true
+        expectIssue(StorageIssue.Unconfirmed) { History(broken).clearHistory() }
+        assertEquals(2L, store.access { it.epoch })
     }
 
     @Test

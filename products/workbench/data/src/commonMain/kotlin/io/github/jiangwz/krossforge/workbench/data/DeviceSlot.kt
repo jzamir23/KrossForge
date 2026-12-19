@@ -47,14 +47,6 @@ internal class DeviceSlot(private val storage: SecureStorage) {
     /** 失效标记已提交。只采纳匹配预留代际的新值，不用进程内修订号跨重启判断。 */
     suspend fun reconcile(old: Profile, pending: Pending, prepared: BoundKey?): Profile? {
         val next = pending.next
-        if (storage.mode == SecureStorageMode.SessionMemory && !old.device && prepared != null) {
-            return next?.copy(device = false)
-        }
-        return reconcileDevice(old, pending, prepared)
-    }
-
-    private suspend fun reconcileDevice(old: Profile, pending: Pending, prepared: BoundKey?): Profile? {
-        val next = pending.next
         val existing = inspect()
         if (existing != null) {
             if (pending.replacing && next?.device == true && existing.matches(next)) return next

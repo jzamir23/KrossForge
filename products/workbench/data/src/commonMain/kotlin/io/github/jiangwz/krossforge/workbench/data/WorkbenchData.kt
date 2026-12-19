@@ -38,7 +38,7 @@ internal class WorkbenchData private constructor(
     private val executor = KtorChatExecutor(client, { id ->
         val call = checkNotNull(active.value)
         if (id in editing.value || call.stopped.isCompleted) fail(StorageIssue.Busy)
-        providers.authorize(call.request.target, call::validate)
+        providers.authorize(call, history)
     }, Dispatchers.Default)
 
     override suspend fun refresh(): Workspace = history.refresh { db, items ->
@@ -51,18 +51,20 @@ internal class WorkbenchData private constructor(
 
     override suspend fun remove(target: ChatTarget) = edit(target) {
         providers.remove(target)
-        history.refresh<Unit> { _, _ -> }
+        history.forgetProvider(target.providerId)
     }
 
     override suspend fun recover(target: ChatTarget) = edit(target) {
-        providers.recover(target).also { history.refresh<Unit> { _, _ -> } }
+        providers.recover(target).also { if (it == null) history.forgetProvider(target.providerId) }
     }
 
     private suspend fun <T> edit(target: ChatTarget?, change: suspend () -> T): T {
         if (closed.value) fail(StorageIssue.Unavailable)
         val id = target?.providerId ?: return change()
-        val current = editing.value
-        if (id in current || !editing.compareAndSet(current, current + id)) fail(StorageIssue.Busy)
+        editing.update { current ->
+            if (id in current) fail(StorageIssue.Busy)
+            current + id
+        }
         return try {
             active.value?.takeIf { it.request.target.providerId == id }?.let {
                 stop(it.request.runId)
@@ -83,17 +85,17 @@ internal class WorkbenchData private constructor(
         if (closed.value) return Execution(ChatResult.Rejected(NotSent.Closed))
         if (request.derived && reuse == null) return Execution(ChatResult.Rejected(NotSent.ConfirmationRequired))
         if (!request.runId.isId()) return Execution(ChatResult.Rejected(NotSent.InvalidInput))
+        val call = Authorization(request, reuse)
+        if (!active.compareAndSet(null, call)) return Execution(ChatResult.Rejected(NotSent.Busy))
         return try {
-            val call = Authorization(request, reuse, history.source(reuse))
-            if (!active.compareAndSet(null, call)) return Execution(ChatResult.Rejected(NotSent.Busy))
-            try {
-                execute(call, reuse, confirmation, emit)
-            } finally {
-                active.compareAndSet(call, null)
-                call.done.complete(Unit)
-            }
+            if (call.stopped.isCompleted) return Execution(ChatResult.Rejected(NotSent.Stopped))
+            execute(call, reuse, confirmation, emit)
         } catch (failure: StorageFailure) {
-            Execution(ChatResult.Rejected(failure.issue.rejection()), failure.issue)
+            if (call.stopped.isCompleted) Execution(ChatResult.Rejected(NotSent.Stopped))
+            else Execution(ChatResult.Rejected(failure.issue.rejection()), failure.issue)
+        } finally {
+            active.compareAndSet(call, null)
+            call.done.complete(Unit)
         }
     }
 

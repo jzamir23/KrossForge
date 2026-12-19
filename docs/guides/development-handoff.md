@@ -63,6 +63,6 @@ V1.1 Workbench（AI / LLM 接口工作台）已通过设计评审和 Phase 0 传
 1. 先读[需求与验收标准](../architecture/v1.1-workbench-requirements.md)中的 A/B 示例和 W01–W15，再核对 [ADR 0013](../adr/0013-workbench-request-diagnostics.md)。
 2. Phase 2 的数据入口为 `createWorkbenchRepository`。产品实例持有一份 `WorkbenchRepository`，销毁时关闭。Android 传应用上下文，JVM 工厂为挂起函数。启动和窗口恢复时调用 `refresh`，遇到 `Pending` 禁止发送，通过 `recover` 重新核对设备槽位。显示 `StorageMode` 和 `CredentialState`，区分仅会话、未输入、需要恢复及设备保存。
    - 保存、改址、轮换和删除传入用户看到的旧 `ChatTarget`。新建时才省略旧目标。设备保存须显式选择，配置名、模型及地址只能包含非敏感内容。
-   - 每次发送创建新的 UUID。复用输入先 `prepareReuse`，编辑后重新准备，确认时将该对象与对应确认传给 `send`。独立调用底层执行器会绕开数据层的历史校验。结果已返回但 `storageIssue` 非空时提示未保存，不重发。
+   - 每次发送创建新的 UUID。复用输入先 `prepareReuse`，编辑后重新准备，确认时将该对象与对应确认传给 `send`。独立调用底层执行器会绕开数据层的历史校验。发送前主动停止显示 `NotSent.Stopped`。请求已执行但摘要保存失败时保留结果，不重发。遇到 `Unconfirmed` 提示保存结果未确认，刷新后核对，不能直接重放操作。
    - 清空后释放页面上的固定项和派生草稿。关闭、删除和清空都不能将正文写入恢复状态。Phase 3 接入宿主，再验证生命周期、路由、日志和敏感输入清理。详见[实施记录](../architecture/v1.1-workbench-plan.md)。
 3. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。

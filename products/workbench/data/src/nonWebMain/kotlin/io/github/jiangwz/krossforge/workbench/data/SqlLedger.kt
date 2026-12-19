@@ -89,7 +89,11 @@ internal class SqlLedger(
         } catch (failure: StorageFailure) {
             val pending = result ?: throw failure
             // 提交回执丢失时，用新连接在同一库锁内核对本次操作。
-            val committed = connection { _, sql -> sql.state().executeAsOne().operation == operation }
+            val committed = try {
+                storageBoundary { connection { _, sql -> sql.state().executeAsOne().operation == operation } }
+            } catch (_: StorageFailure) {
+                false
+            }
             if (!committed) fail(StorageIssue.Unconfirmed)
             pending.value
         }

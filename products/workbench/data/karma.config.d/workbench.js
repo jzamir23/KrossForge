@@ -4,6 +4,8 @@ config.client.mocha = { ...config.client.mocha, timeout: 6000 };
 config.plugins.push({
     'middleware:workbench': ['factory', function () {
         const closed = new Set();
+        const active = new Map();
+        const waiting = new Set();
         let targets = 0;
         let requests = 0;
         return function (req, res, next) {
@@ -12,7 +14,13 @@ config.plugins.push({
             req.resume();
             if (route[1] === 'partial' || route[1] === 'full') {
                 closed.delete(route[1]);
-                res.once('close', () => closed.add(route[1]));
+                active.set(route[1], res);
+                res.once('close', () => {
+                    if (active.get(route[1]) !== res) return;
+                    active.delete(route[1]);
+                    closed.add(route[1]);
+                    if (closed.size === 2) for (const notify of waiting) notify();
+                });
                 res.writeHead(400, { 'Content-Type': 'application/json' });
                 res.write(' '.repeat(route[1] === 'full' ? 16384 : 1));
                 return;
@@ -34,9 +42,19 @@ config.plugins.push({
                 res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' });
                 res.end(JSON.stringify({ choices: [{ message: { content }, finish_reason: 'stop' }] }));
             };
-            // 断连与检查经不同连接到达，允许 Node 先收到检查请求。
-            if (route[1] === 'closed' && closed.size !== 2) setTimeout(reply, 500);
-            else reply();
+            // 不同连接的到达顺序不固定。等两次真实断连，超出观察窗口则如实返回缺失项。
+            if (route[1] !== 'closed' || closed.size === 2) return reply();
+            const finish = () => {
+                if (!waiting.delete(finish)) return;
+                clearTimeout(timer);
+                reply();
+            };
+            const timer = setTimeout(finish, 1500);
+            waiting.add(finish);
+            res.once('close', () => {
+                clearTimeout(timer);
+                waiting.delete(finish);
+            });
         };
     }]
 });
