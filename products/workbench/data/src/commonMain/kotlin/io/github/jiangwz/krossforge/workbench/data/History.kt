@@ -12,6 +12,7 @@ import io.github.jiangwz.krossforge.workbench.domain.StorageIssue
 import io.github.jiangwz.krossforge.workbench.domain.Workspace
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
 /** 本地正文和固定选择只在已确认存在的历史项上有效。 */
@@ -168,14 +169,11 @@ internal class HistoryGuard(private val release: () -> Unit) {
         }
     }
 
-    private suspend fun <T> locked(block: suspend () -> T): T {
-        mutex.lock()
-        return try {
-            block()
-        } finally {
-            mutex.unlock()
-            clearIfClosed()
-        }
+    private suspend fun <T> locked(block: suspend () -> T): T = try {
+        mutex.withLock { block() }
+    } finally {
+        // 取锁期间也可能被取消。即使尚未进入临界区，仍须在锁归还后检查关闭状态。
+        clearIfClosed()
     }
 }
 

@@ -9,7 +9,11 @@ import io.github.jiangwz.krossforge.workbench.domain.StorageIssue
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,6 +52,20 @@ class StorageRecoveryTest {
         }
         assertTrue(released)
         expectIssue(StorageIssue.Unavailable) { guard { error("已关闭") } }
+    }
+
+    @Test
+    fun cancelledWaiterStillReleasesHistoryAfterClose() = runTest {
+        var released = false
+        val guard = HistoryGuard { released = true }
+        lateinit var waiter: Job
+        guard.cleanup {
+            waiter = launch(start = CoroutineStart.UNDISPATCHED) { guard { error("已取消的等待者不应执行") } }
+            guard.close()
+        }
+        // 锁已移交，但等待者尚未恢复执行。
+        waiter.cancelAndJoin()
+        assertTrue(released)
     }
 
     @Test
