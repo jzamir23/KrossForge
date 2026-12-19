@@ -20,6 +20,23 @@ import kotlin.test.assertTrue
 
 class StorageRecoveryTest {
     @Test
+    fun delayedRefreshCannotDiscardRotatedSessionKey() = runTest {
+        val store = ControlledStore(TestLedger())
+        WorkbenchData(store, fakeClient()) { FixtureSlot() }.use { repo ->
+            val original = repo.save(sampleConfig, key = KeyUpdate.Replace("first"))
+            // 旧快照已读完并释放库锁，刷新协程恢复前另一次保存完成。
+            store.afterRead = {
+                store.afterRead = {}
+                repo.save(sampleConfig, original.target, KeyUpdate.Replace("second"))
+            }
+            repo.refresh()
+            val current = repo.refresh().services.single()
+            assertEquals(CredentialState.Session, current.credential)
+            assertIs<ChatResult.Attempt>(repo.send(current.request()) {}.result)
+        }
+    }
+
+    @Test
     fun editingOneServiceDoesNotBlockAnother() = runTest {
         val db = TestLedger()
         val entered = CompletableDeferred<Unit>()
@@ -209,6 +226,7 @@ class StorageRecoveryTest {
 private class ControlledStore(private val db: TestLedger) : LedgerStore by db {
     var remaining: Int? = null
     var before: () -> Unit = {}
+    var afterRead: suspend () -> Unit = {}
 
     override suspend fun <T> access(change: (Ledger) -> T): T {
         before()
@@ -216,6 +234,6 @@ private class ControlledStore(private val db: TestLedger) : LedgerStore by db {
             if (it <= 0) fail(StorageIssue.Busy)
             remaining = it - 1
         }
-        return db.access(change)
+        return db.access(change).also { afterRead() }
     }
 }

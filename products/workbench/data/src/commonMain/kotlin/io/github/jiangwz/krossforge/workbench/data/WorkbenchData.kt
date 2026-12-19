@@ -41,8 +41,7 @@ internal class WorkbenchData private constructor(
         providers.authorize(call, history)
     }, Dispatchers.Default)
 
-    override suspend fun refresh(): Workspace = history.refresh { db, items ->
-        providers.prune(db)
+    override suspend fun refresh(): Workspace = history.refresh(providers::prune) { db, items ->
         Workspace(db.providers.values.map(providers::service), items, db.epoch)
     }
 

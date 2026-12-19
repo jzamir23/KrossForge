@@ -20,8 +20,10 @@ internal class History(private val store: LedgerStore) : RunHistory {
 
     fun close() = guarded.close()
 
-    suspend fun <T> refresh(render: (Ledger, List<HistoryItem>) -> T): T = guarded {
-        val db = read()
+    suspend fun <T> refresh(prune: (Ledger) -> Unit, render: (Ledger, List<HistoryItem>) -> T): T = guarded {
+        // 只在库锁或同源锁内按当前代际清理，避免旧快照误删刚换好的会话密钥。
+        val db = store.access { it.also(prune) }
+        cache.reconcile(db)
         render(db, db.runs.map {
             HistoryItem(it.completed, cache.bodies[it.id] ?: RunSnapshot(it.decode()), it.id in cache.pinned)
         })
