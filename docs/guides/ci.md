@@ -28,7 +28,7 @@
 | 作业 | 命令（以工作流中的 `run` 为准） | 超时 | 失败时的产物（保留 7 天） |
 |---|---|---|---|
 | `quality` | `./gradlew qualityCheck`（架构边界、三语资源、5 个 Foundation ABI、ktlint、Detekt 与检查器单测），再运行 `python3 build-logic/test_foundation_abi.py` | 30 分钟 | `quality-reports`（含 `foundation/**/build/kotlin/abi`） |
-| `jvm` | 十三个共享模块的 `jvmTest` 与 Terminal 的 `verifyCommonMainTerminalDatabaseMigration` | 30 分钟 | `jvm-test-reports` |
+| `jvm` | 十三个共享模块的 `jvmTest` 与 Terminal 的 `verifyCommonMainTerminalDatabaseMigration`、Workbench 的 `verifyCommonMainWorkbenchDatabaseMigration` | 30 分钟 | `jvm-test-reports` |
 | `android` | `:apps:androidApp` 与 `:apps:terminalAndroidApp` 的 `assembleDebug`、`assembleDebugAndroidTest`，以及十三个共享模块的 `testAndroidHostTest` | 40 分钟 | `android-test-reports` |
 | `web` | 十三个共享模块的 `wasmJsBrowserTest`、`:apps:webApp` 与 `:apps:terminalWebApp` 的 `wasmJsBrowserDistribution`，再分别运行 `bootstrap.test.cjs` | 45 分钟 | `web-test-reports` |
 | `apple` | 选择 Xcode 26.4.1；十三个共享模块的 `iosSimulatorArm64Test`、5 个 Foundation 模块实际编译校验 `checkKotlinAbi`，以及 Showcase / Terminal 的 `linkDebugFrameworkIosSimulatorArm64` 与 `xcodebuild` 构建 | 60 分钟 | 无（日志在作业输出中） |

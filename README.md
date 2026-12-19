@@ -1,12 +1,12 @@
 # KrossForge
 
-> 本快照保留双产品 V1.0 工程基线与 Workbench Phase 1 实现。文档中的历史提交短号、PR 编号和验收结果来自原工程，不代表本快照的 Git 历史或新一轮 CI 结果。设备标识、原始证据和专用服务地址已替换为[占位符](SECURITY.md)。
+> 公开初始快照保留双产品 V1.0 工程基线与 Workbench Phase 1 实现。文档中的历史提交短号、PR 编号和验收结果来自原工程，不代表本快照的 Git 历史或新一轮 CI 结果。设备标识、原始证据和专用服务地址已替换为[占位符](SECURITY.md)。
 
 **Kotlin Multiplatform Application Foundation** — 面向 Android、iOS、macOS、Windows、Linux、Web 的模块化应用基础工程。
 
 **V1.0.0 已完成 Phase 4 双产品工程验收**。Showcase 内置 [GitHub Explorer](docs/adr/0011-github-explorer-and-client-architecture.md)，[Terminal](docs/adr/0012-v10-terminal-product-and-api-stability.md) 独立提供设备与服务诊断。两个产品共用 Foundation，拥有各自的宿主、数据库与凭据槽位。
 
-**下一产品 · Workbench（Phase 1 已合并）**　面向开发者的 AI / LLM 接口工作台，首版聚焦流式响应、错误与耗时诊断、手动对比两次结果。参见[需求与验收标准](docs/architecture/v1.1-workbench-requirements.md)、[ADR 0013](docs/adr/0013-workbench-request-diagnostics.md)和[实施计划](docs/architecture/v1.1-workbench-plan.md)。共享模块已有单次 Ktor 请求、响应解析、诊断计时和指标对比，尚无可运行的 Workbench 宿主。
+**下一产品 · Workbench（Phase 2 数据层）**　面向开发者的 AI / LLM 接口工作台，首版聚焦流式响应、错误与耗时诊断、手动对比两次结果。参见[需求与验收标准](docs/architecture/v1.1-workbench-requirements.md)、[ADR 0013](docs/adr/0013-workbench-request-diagnostics.md)和[实施计划](docs/architecture/v1.1-workbench-plan.md)。共享模块已有单次 Ktor 请求、响应解析、诊断计时、指标对比、凭据隔离和请求历史，尚无可运行的 Workbench 宿主。
 
 ## KrossForge Terminal
 
@@ -78,8 +78,8 @@ apps/
   terminalDesktopApp/                   Terminal 桌面宿主
   terminalWebApp/                       Terminal 浏览器宿主
   terminalIosApp/                       Terminal SwiftUI / Xcode 宿主
-products/workbench/domain/              Workbench 请求契约、响应状态、诊断计时与指标对比
-products/workbench/data/                Workbench Ktor 传输、SSE 分帧与 Chat Completions 解析
+products/workbench/domain/              Workbench 请求、服务与历史契约、响应状态、诊断计时和指标对比
+products/workbench/data/                Workbench Ktor 传输、SSE 解析、设备凭据、SQLite 与 Web 快照
 products/terminal/app/                  Terminal 组合根、共享 UI 与静态 Framework
 products/explorer/domain/               GitHub Explorer 模型、规则、Repository/Token 端口
 products/explorer/data/                 Ktor 客户端、SQLDelight/AppPreferences 缓存、Koin 模块

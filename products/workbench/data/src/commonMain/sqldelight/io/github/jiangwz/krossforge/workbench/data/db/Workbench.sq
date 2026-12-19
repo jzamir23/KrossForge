@@ -1,0 +1,48 @@
+CREATE TABLE provider (
+  id TEXT NOT NULL PRIMARY KEY,
+  revision INTEGER NOT NULL,
+  config TEXT NOT NULL,
+  pending TEXT
+);
+
+CREATE TABLE run_summary (
+  id TEXT NOT NULL PRIMARY KEY,
+  provider_id TEXT NOT NULL REFERENCES provider(id) ON DELETE CASCADE,
+  completed_at INTEGER NOT NULL,
+  details TEXT NOT NULL
+);
+
+CREATE TABLE history_state (
+  singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+  epoch INTEGER NOT NULL,
+  operation TEXT NOT NULL
+);
+
+INSERT INTO history_state VALUES (1, 0, '');
+
+state:
+SELECT epoch, operation FROM history_state WHERE singleton = 1;
+
+saveState:
+UPDATE history_state SET epoch = ?, operation = ? WHERE singleton = 1;
+
+services:
+SELECT * FROM provider;
+
+history:
+SELECT * FROM run_summary ORDER BY completed_at DESC, id DESC LIMIT 51;
+
+addService:
+INSERT INTO provider VALUES (?, ?, ?, ?);
+
+editService:
+UPDATE provider SET revision = ?, config = ?, pending = ? WHERE id = ?;
+
+removeService:
+DELETE FROM provider WHERE id = ?;
+
+addRun:
+INSERT INTO run_summary VALUES (?, ?, ?, ?);
+
+removeRun:
+DELETE FROM run_summary WHERE id = ?;

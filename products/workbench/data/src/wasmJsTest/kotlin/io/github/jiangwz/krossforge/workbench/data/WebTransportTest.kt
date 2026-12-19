@@ -56,12 +56,14 @@ class WebTransportTest {
         expected: String?,
         outcome: Outcome = if (expected == null) Outcome.NetworkError else Outcome.Completed,
     ) {
+        var signal: JsAny? = null
         val client = HttpClient(Js) {
             webPolicy()
             engine {
                 // 只替换目标地址以复用 Karma 服务，对照组恢复浏览器默认凭据策略。
                 val browserFetch = fetch
                 fetch = { _, init ->
+                    signal = init?.signal
                     if (route == "control") checkNotNull(init).credentials = "same-origin".toJsString()
                     browserFetch("/__workbench_test/$route", init)
                 }
@@ -71,8 +73,11 @@ class WebTransportTest {
             val request = ChatRequest(route, webTarget, "fixture", "synthetic", ChatOptions(false))
             val text = StringBuilder()
             val result = executor.execute(request) { if (it is ChatEvent.Text) text.append(it.value) } as ChatResult.Attempt
-            assertEquals(outcome, result.diagnostics.outcome)
-            assertEquals(expected.orEmpty(), text.toString())
+            assertEquals(outcome, result.diagnostics.outcome, "$route 返回的终态不符")
+            assertEquals(expected.orEmpty(), text.toString(), "$route 夹具返回内容不符")
+            if (route == "partial" || route == "full") {
+                assertTrue(aborted(checkNotNull(signal)), "$route 返回时 Fetch 尚未取消")
+            }
         }
     }
 

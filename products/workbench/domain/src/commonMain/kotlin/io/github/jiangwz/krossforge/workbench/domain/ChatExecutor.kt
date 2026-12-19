@@ -21,6 +21,7 @@ public class ChatOptions(
     public val temperature: Double? = if (temperature == 0.0) 0.0 else temperature
 }
 
+@OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
 public class ChatRequest(
     public val runId: String,
     public val target: ChatTarget,
@@ -29,6 +30,12 @@ public class ChatRequest(
     public val options: ChatOptions,
     public val system: String? = null,
 ) {
+    // 派生后只能带着来源发送，防止调用方漏传确认对象而走独立发送路径。
+    private val source = kotlin.concurrent.atomics.AtomicReference<String?>(null)
+    public val derived: Boolean get() = source.load() != null
+
+    internal fun bindSource(id: String): Boolean = source.compareAndSet(null, id) || source.load() == id
+
     public fun validInput(): Boolean {
         val validModel = model.isNotBlank() && model.none { it.isISOControl() } && model.fits(256)
         val validText = user.isNotBlank() && user.fits(65536) && system.orEmpty().fits(65536 - user.encodeToByteArray().size)

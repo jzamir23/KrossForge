@@ -42,6 +42,7 @@ public class RequestReuse private constructor(public val source: ChatRequest, pu
         public fun prepare(original: RunSnapshot, draft: ChatRequest): RequestReuse? {
             val source = original.request ?: return null
             if (source.runId == draft.runId || !source.isReusable() || !draft.isReusable()) return null
+            if (!draft.bindSource(source.runId)) return null
             return RequestReuse(source, draft)
         }
     }

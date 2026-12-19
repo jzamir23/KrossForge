@@ -1,0 +1,9 @@
+ALTER TABLE provider ADD COLUMN pending TEXT;
+
+CREATE TABLE history_state (
+  singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+  epoch INTEGER NOT NULL,
+  operation TEXT NOT NULL
+);
+
+INSERT INTO history_state VALUES (1, 0, '');

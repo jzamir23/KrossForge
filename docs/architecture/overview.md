@@ -58,6 +58,8 @@ graph TD
     TerminalData --> Preferences
     TerminalData --> Security
     WorkbenchData[products:workbench:data] --> WorkbenchDomain[products:workbench:domain]
+    WorkbenchData --> Preferences
+    WorkbenchData --> Security
 ```
 
 AppFrame 负责主题模式、语言作用域、文案预读与首帧协调。Terminal 的局部 Koin 容器随宿主释放，巡检在前台运行。独立宿主和 UI 见 [Phase 2 实施记录](v1.0-terminal-plan.md)。
