@@ -11,6 +11,7 @@ import io.github.jiangwz.krossforge.workbench.domain.NotSent
 import io.github.jiangwz.krossforge.workbench.domain.RequestReuse
 import io.github.jiangwz.krossforge.workbench.domain.RunHistory
 import io.github.jiangwz.krossforge.workbench.domain.RunSnapshot
+import io.github.jiangwz.krossforge.workbench.domain.Service
 import io.github.jiangwz.krossforge.workbench.domain.ServiceConfig
 import io.github.jiangwz.krossforge.workbench.domain.StorageFailure
 import io.github.jiangwz.krossforge.workbench.domain.StorageIssue
@@ -41,12 +42,15 @@ internal class WorkbenchData private constructor(
         providers.authorize(call, history)
     }, Dispatchers.Default)
 
-    override suspend fun refresh(): Workspace = history.refresh(providers::prune) { db, items ->
-        Workspace(db.providers.values.map(providers::service), items, db.epoch)
+    override suspend fun refresh(): Workspace = history.refresh { db ->
+        providers.prune(db)
+        db.providers.values.map(providers::service)
     }
 
-    override suspend fun save(config: ServiceConfig, previous: ChatTarget?, key: KeyUpdate) =
-        edit(previous) { providers.save(config, previous, key) }
+    override suspend fun save(config: ServiceConfig, previous: ChatTarget?, key: KeyUpdate): Service {
+        val checked = config.checked(key)
+        return edit(previous) { providers.save(checked, previous, key) }
+    }
 
     override suspend fun remove(target: ChatTarget) = edit(target) {
         providers.remove(target)

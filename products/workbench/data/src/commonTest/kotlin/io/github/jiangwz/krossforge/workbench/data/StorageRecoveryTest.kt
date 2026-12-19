@@ -29,11 +29,25 @@ class StorageRecoveryTest {
                 store.afterRead = {}
                 repo.save(sampleConfig, original.target, KeyUpdate.Replace("second"))
             }
-            repo.refresh()
+            val first = repo.refresh().services.single()
+            assertEquals(original.target, first.target)
+            assertEquals(CredentialState.Session, first.credential)
             val current = repo.refresh().services.single()
             assertEquals(CredentialState.Session, current.credential)
             assertIs<ChatResult.Attempt>(repo.send(current.request()) {}.result)
         }
+    }
+
+    @Test
+    fun closeDuringCleanupReleasesRemainingHistoryAfterUnlock() = runTest {
+        var released = false
+        val guard = HistoryGuard { released = true }
+        guard.cleanup {
+            guard.close()
+            assertFalse(released)
+        }
+        assertTrue(released)
+        expectIssue(StorageIssue.Unavailable) { guard { error("已关闭") } }
     }
 
     @Test

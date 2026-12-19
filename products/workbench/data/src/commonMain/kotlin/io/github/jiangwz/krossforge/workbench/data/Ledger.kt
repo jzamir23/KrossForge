@@ -1,6 +1,7 @@
 package io.github.jiangwz.krossforge.workbench.data
 
 import io.github.jiangwz.krossforge.workbench.domain.ChatTarget
+import io.github.jiangwz.krossforge.workbench.domain.KeyUpdate
 import io.github.jiangwz.krossforge.workbench.domain.ServiceConfig
 import io.github.jiangwz.krossforge.workbench.domain.StorageFailure
 import io.github.jiangwz.krossforge.workbench.domain.StorageIssue
@@ -24,7 +25,8 @@ internal fun String.isLabel(limit: Int): Boolean = isNotBlank() && length <= lim
         false
     }
 
-internal fun ServiceConfig.checked(): ServiceConfig {
+internal fun ServiceConfig.checked(key: KeyUpdate): ServiceConfig {
+    if (key is KeyUpdate.Replace && (!bearer || !key.value.validKey())) fail(StorageIssue.Invalid)
     val address = canonicalChatEndpoint(endpoint)
     if (address == null || !name.isLabel(120) || !model.isLabel(256)) fail(StorageIssue.Invalid)
     return ServiceConfig(name, address, model, bearer)

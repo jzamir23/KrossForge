@@ -192,6 +192,13 @@ class WorkbenchDataTest {
             val service = repo.save(sampleConfig, key = KeyUpdate.Replace("old", true))
             val run = async { repo.send(service.request()) {} }
             started.await()
+            expectIssue(StorageIssue.Invalid) {
+                repo.save(ServiceConfig("", sampleConfig.endpoint, "model", true), service.target)
+            }
+            expectIssue(StorageIssue.Invalid) {
+                repo.save(sampleConfig, service.target, KeyUpdate.Replace("invalid key"))
+            }
+            assertFalse(exited.isCompleted)
             repo.save(sampleConfig, service.target, KeyUpdate.Clear)
             assertTrue(exited.isCompleted)
             assertEquals(Outcome.Stopped, assertIs<ChatResult.Attempt>(run.await().result).diagnostics.outcome)

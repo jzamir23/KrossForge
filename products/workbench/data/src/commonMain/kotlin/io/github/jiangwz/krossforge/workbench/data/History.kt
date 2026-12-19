@@ -6,11 +6,12 @@ import io.github.jiangwz.krossforge.workbench.domain.HistoryItem
 import io.github.jiangwz.krossforge.workbench.domain.RequestReuse
 import io.github.jiangwz.krossforge.workbench.domain.RunHistory
 import io.github.jiangwz.krossforge.workbench.domain.RunSnapshot
+import io.github.jiangwz.krossforge.workbench.domain.Service
 import io.github.jiangwz.krossforge.workbench.domain.StorageFailure
 import io.github.jiangwz.krossforge.workbench.domain.StorageIssue
+import io.github.jiangwz.krossforge.workbench.domain.Workspace
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
 /** 本地正文和固定选择只在已确认存在的历史项上有效。 */
@@ -20,13 +21,14 @@ internal class History(private val store: LedgerStore) : RunHistory {
 
     fun close() = guarded.close()
 
-    suspend fun <T> refresh(prune: (Ledger) -> Unit, render: (Ledger, List<HistoryItem>) -> T): T = guarded {
-        // 只在库锁或同源锁内按当前代际清理，避免旧快照误删刚换好的会话密钥。
-        val db = store.access { it.also(prune) }
+    suspend fun refresh(services: (Ledger) -> List<Service>): Workspace = guarded {
+        // 在同一次存储访问内清理失效密钥并读取服务状态，避免旧配置与新凭据混用。
+        val (db, snapshot) = store.access { it to services(it) }
         cache.reconcile(db)
-        render(db, db.runs.map {
+        val items = db.runs.map {
             HistoryItem(it.completed, cache.bodies[it.id] ?: RunSnapshot(it.decode()), it.id in cache.pinned)
-        })
+        }
+        Workspace(snapshot, items, db.epoch)
     }
 
     override suspend fun clearHistory() = guarded {
@@ -130,7 +132,7 @@ private class HistoryCache {
     }
 }
 
-private class HistoryGuard(private val release: () -> Unit) {
+internal class HistoryGuard(private val release: () -> Unit) {
     private val mutex = Mutex()
     private val closed = MutableStateFlow(false)
 
@@ -151,11 +153,10 @@ private class HistoryGuard(private val release: () -> Unit) {
     }
 
     // 删除已提交，关闭时缓存由 close 释放，无需再读库或报告写入失败。
-    suspend fun cleanup(action: () -> Unit) = mutex.withLock { action() }
+    suspend fun cleanup(action: () -> Unit) = locked { action() }
 
-    suspend operator fun <T> invoke(block: suspend () -> T): T {
-        mutex.lock()
-        return try {
+    suspend operator fun <T> invoke(block: suspend () -> T): T = locked {
+        try {
             if (closed.value) fail(StorageIssue.Unavailable)
             block()
         } catch (failure: StorageFailure) {
@@ -164,6 +165,13 @@ private class HistoryGuard(private val release: () -> Unit) {
                 else -> Unit
             }
             throw failure
+        }
+    }
+
+    private suspend fun <T> locked(block: suspend () -> T): T {
+        mutex.lock()
+        return try {
+            block()
         } finally {
             mutex.unlock()
             clearIfClosed()

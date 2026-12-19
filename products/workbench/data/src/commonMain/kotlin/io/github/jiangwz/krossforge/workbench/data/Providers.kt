@@ -43,13 +43,7 @@ internal class Providers(private val store: LedgerStore, private val factory: (S
         keys.update { it?.plus(id to prepared) }
     }
 
-    private fun validateKey(config: ServiceConfig, key: KeyUpdate) {
-        if (key is KeyUpdate.Replace && (!config.bearer || !key.value.validKey())) fail(StorageIssue.Invalid)
-    }
-
-    suspend fun save(config: ServiceConfig, previous: ChatTarget?, key: KeyUpdate): Service {
-        val checked = config.checked()
-        validateKey(config, key)
+    suspend fun save(checked: ServiceConfig, previous: ChatTarget?, key: KeyUpdate): Service {
         val id = previous?.providerId ?: uuid()
         return store.slot(id) {
             // 仅支持会话时不预留设备写入。旧设备槽仍须核实，不能绕过失效流程。
