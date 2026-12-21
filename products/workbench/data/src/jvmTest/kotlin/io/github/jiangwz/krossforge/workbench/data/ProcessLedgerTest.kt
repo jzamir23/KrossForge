@@ -17,6 +17,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.net.URLClassLoader
 import java.nio.file.Files
@@ -115,6 +116,22 @@ private suspend fun child(file: Path, task: String, barrier: (suspend (Process) 
     }
 }
 
+// 强制终止后，进程退出通知可能早于系统释放文件锁。探测时不访问数据库或凭据。
+private suspend fun SqlLedger.slotAvailable(id: String): Boolean = try {
+    slot(id) { true }
+} catch (failure: StorageFailure) {
+    if (failure.issue != StorageIssue.Busy) throw failure
+    false
+}
+
+private suspend fun SqlLedger.awaitSlotRelease(id: String, step: String) {
+    val released = withTimeoutOrNull(2_000) {
+        while (!slotAvailable(id)) delay(20)
+        true
+    }
+    assertTrue(released == true, "子进程在 $step 退出后，凭据槽位锁未在 2 秒内释放")
+}
+
 class ProcessLedgerTest {
     @Test
     fun otherProcessCannotTouchSlotAndKilledWriterRecoversAtEachCheckpoint() {
@@ -125,10 +142,12 @@ class ProcessLedgerTest {
                     val old = repo.save(sampleConfig, key = KeyUpdate.Replace("first", true))
                     child(file, step) { process ->
                         expectIssue(StorageIssue.Busy) { repo.remove(old.target) }
+                        assertFalse(store.slotAvailable(old.target.providerId), "子进程在 $step 时应仍持有槽位锁")
                         assertEquals(CredentialState.Pending, repo.refresh().services.single().credential)
                         store.slot(uuid()) { }
                         process.destroyForcibly()
                     }
+                    store.awaitSlotRelease(old.target.providerId, step)
                     val restored = assertNotNull(repo.recover(old.target))
                     assertEquals(if (step == "written") CredentialState.Device else CredentialState.Missing, restored.credential)
                     val value = slot.read()
