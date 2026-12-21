@@ -178,7 +178,7 @@ private fun localOwner(): ViewModelStoreOwner {
 private data class Screen(val page: String)
 
 @Composable
-private fun WorkspacePages(
+internal fun WorkspacePages(
     model: WorkbenchModel,
     onReady: suspend (NavController) -> Unit,
     controls: @Composable () -> Unit,
@@ -358,6 +358,7 @@ private fun PageTabs(current: Page, navigate: (Page) -> Unit) {
                 selected = page == current,
                 onClick = { if (current != page) navigate(page) },
                 label = { Text(label(title)) },
+                modifier = Modifier.testTag("page-${page.name.lowercase()}"),
             )
         }
     }

@@ -21,11 +21,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import io.github.jiangwz.krossforge.presentation.designsystem.KrossForgeSpacing
@@ -96,11 +99,26 @@ private fun Heading(title: String, note: String) {
     Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+// 将时间线位置与样例模型绑定保存，避免导航重入或状态恢复时把旧样例索引误用到另一条样例。
+private fun sampleIndexSaver(model: String, lastIndex: Int): Saver<Int, Any> = Saver(
+    save = { index -> "$model:$index" },
+    restore = { saved ->
+        val text = saved as? String
+        val separator = text?.lastIndexOf(':') ?: -1
+        val savedModel = if (separator >= 0) text?.substring(0, separator) else null
+        val savedIndex = if (separator >= 0) text?.substring(separator + 1)?.toIntOrNull() else null
+        if (savedModel == model && savedIndex != null && savedIndex in -1..lastIndex) savedIndex else lastIndex
+    },
+)
+
 @Composable
 internal fun Inspector(selected: Int, select: (Int) -> Unit, compare: () -> Unit) {
     val sample = samples[selected]
     val events = sample.events
-    var index by rememberSaveable(selected) { mutableStateOf(events.lastIndex) }
+    val indexSaver = remember(sample.model, events.lastIndex) {
+        sampleIndexSaver(sample.model, events.lastIndex)
+    }
+    var index by rememberSaveable(selected, stateSaver = indexSaver) { mutableStateOf(events.lastIndex) }
     var playing by remember(selected) { mutableStateOf(false) }
     LaunchedEffect(playing, selected) {
         if (playing) {
@@ -119,7 +137,12 @@ internal fun Inspector(selected: Int, select: (Int) -> Unit, compare: () -> Unit
                 Text(label(Res.string.wb_model), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     samples.forEachIndexed { position, item ->
-                        FilterChip(position == selected, onClick = { select(position) }, label = { Text(item.model) })
+                        FilterChip(
+                            selected = position == selected,
+                            onClick = { select(position) },
+                            label = { Text(item.model) },
+                            modifier = Modifier.testTag("sample-model-${item.model}"),
+                        )
                     }
                 }
                 Text(label(Res.string.wb_prompt), style = MaterialTheme.typography.labelLarge)
@@ -127,13 +150,25 @@ internal fun Inspector(selected: Int, select: (Int) -> Unit, compare: () -> Unit
                 Text(label(Res.string.wb_response), style = MaterialTheme.typography.labelLarge)
                 val output = sample.outputAt(events.getOrNull(index)?.ms ?: 0)
                 SelectionContainer {
-                    Text(output.ifEmpty { label(Res.string.wb_waiting) }, style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        output.ifEmpty { label(Res.string.wb_waiting) },
+                        modifier = Modifier.testTag("sample-response"),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        if (index == events.lastIndex) index = -1
-                        playing = !playing
-                    }) {
+                    val playbackTag = when {
+                        playing -> "sample-playback-pause"
+                        index == events.lastIndex -> "sample-playback-play"
+                        else -> "sample-playback-resume"
+                    }
+                    Button(
+                        onClick = {
+                            if (index == events.lastIndex) index = -1
+                            playing = !playing
+                        },
+                        modifier = Modifier.testTag(playbackTag),
+                    ) {
                         Text(label(when {
                             playing -> Res.string.wb_pause
                             index == events.lastIndex -> Res.string.wb_play
@@ -170,7 +205,10 @@ private fun Timeline(sample: OfflineSample, index: Int, select: (Int) -> Unit) {
                 Signal.Disconnect -> label(Res.string.wb_interrupted)
             }
             Surface(
-                Modifier.fillMaxWidth().clickable { select(position) },
+                Modifier.fillMaxWidth()
+                    .testTag("sample-event-$position")
+                    .clickable { select(position) }
+                    .semantics { selected = position == index },
                 color = if (position == index) colors.primaryContainer else colors.surface,
                 shape = MaterialTheme.shapes.medium,
             ) {
@@ -236,7 +274,10 @@ internal fun SampleHistory(inspect: (Int) -> Unit) {
     Heading(label(Res.string.wb_history_title), label(Res.string.wb_history_note))
     samples.forEachIndexed { index, item ->
         ResultCard(item.snapshot, if (index == 0) "A" else "B") {
-            OutlinedButton(onClick = { inspect(index) }) { Text(label(Res.string.wb_inspect_run)) }
+            OutlinedButton(
+                onClick = { inspect(index) },
+                modifier = Modifier.testTag("sample-history-inspect-${item.model}"),
+            ) { Text(label(Res.string.wb_inspect_run)) }
         }
     }
 }
