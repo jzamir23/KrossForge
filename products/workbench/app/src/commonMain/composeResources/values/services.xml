@@ -1,0 +1,29 @@
+<resources>
+    <string name="wb_svc_note">Saving only checks settings locally. Keep secrets out of names, models and URLs.</string>
+    <string name="wb_svc_database">Service settings are stored in the local database.</string>
+    <string name="wb_svc_browser">This browser stores settings locally. Reloading the page clears all keys.</string>
+    <string name="wb_svc_running">Stop the active request or wait for it to finish before changing services.</string>
+    <string name="wb_svc_fallback">The device could not store your key. It is available for this session only.</string>
+    <string name="wb_svc_recover">Resume pending operation</string>
+    <string name="wb_svc_delete">Delete this service, its key and all of its history? This cannot be undone.</string>
+    <string name="wb_svc_edit">Edit service</string>
+    <string name="wb_svc_pending">Key locked. Resume the interrupted update or deletion before sending. You may need to enter the key again.</string>
+    <string name="wb_svc_device">Bearer · Stored on device</string>
+    <string name="wb_svc_session">Bearer · This session only</string>
+    <string name="wb_svc_missing">Bearer · Key required before sending</string>
+    <string name="wb_svc_none">No authentication</string>
+    <string name="wb_svc_check">The service returned HTTP 401. Check the key before sending again.</string>
+    <string name="wb_svc_changed">Saving a different endpoint or disabling Bearer clears the previous key. Enter a new key for the new endpoint.</string>
+    <string name="wb_svc_model">Default model</string>
+    <string name="wb_svc_limits">Enter a name (up to 120 UTF-8 bytes), a model (256 bytes) and a full HTTPS URL (1024 ASCII characters). Omit control characters, user info, queries and fragments.</string>
+    <string name="wb_svc_auth">Authentication</string>
+    <string name="wb_svc_keep">Keep key</string>
+    <string name="wb_svc_replace">Enter new key</string>
+    <string name="wb_svc_clear">Clear key</string>
+    <string name="wb_svc_skip">Add key later</string>
+    <string name="wb_svc_required">Saving leaves this service without a key. Add one before sending.</string>
+    <string name="wb_svc_secret">Bearer key</string>
+    <string name="wb_svc_format">Enter only the key, without the Bearer prefix. Use 1–512 printable ASCII characters with no spaces.</string>
+    <string name="wb_svc_remember">Remember on this device</string>
+    <string name="wb_svc_volatile">Session only. Closing the app or reloading the page clears this key.</string>
+</resources>

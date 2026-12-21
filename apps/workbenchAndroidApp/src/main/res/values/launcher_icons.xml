@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 26 及以上版本会通过 drawable-v26 中的自适应图标覆盖这些别名。 -->
+    <item name="ic_launcher" type="drawable">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_round" type="drawable">@mipmap/ic_launcher_round</item>
+</resources>

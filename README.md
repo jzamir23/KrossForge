@@ -6,7 +6,7 @@
 
 **V1.0.0 已完成 Phase 4 双产品工程验收**。Showcase 内置 [GitHub Explorer](docs/adr/0011-github-explorer-and-client-architecture.md)，[Terminal](docs/adr/0012-v10-terminal-product-and-api-stability.md) 独立提供设备与服务诊断。两个产品共用 Foundation，拥有各自的宿主、数据库与凭据槽位。
 
-**下一产品 · Workbench（Phase 2 数据层）**　面向开发者的 AI / LLM 接口工作台，首版聚焦流式响应、错误与耗时诊断、手动对比两次结果。参见[需求与验收标准](docs/architecture/v1.1-workbench-requirements.md)、[ADR 0013](docs/adr/0013-workbench-request-diagnostics.md)和[实施计划](docs/architecture/v1.1-workbench-plan.md)。共享模块已有单次 Ktor 请求、响应解析、诊断计时、指标对比、凭据隔离和请求历史，尚无可运行的 Workbench 宿主。
+**开发中 · Workbench（Phase 3 应用集成）**　面向开发者的 AI / LLM 接口工作台，首版聚焦流式响应、错误与耗时诊断、手动对比两次结果。参见[需求与验收标准](docs/architecture/v1.1-workbench-requirements.md)、[ADR 0013](docs/adr/0013-workbench-request-diagnostics.md)和[实施计划](docs/architecture/v1.1-workbench-plan.md)。共享模块已有单次 Ktor 请求、响应解析、诊断计时、指标对比、凭据隔离和请求历史。默认打开离线样例。服务页管理真实本地配置与凭据。选择“进入实测”后，显式发送或重试会向所选 HTTPS 服务提交输入，可能产生费用。可停止接收、复用会话原文、对比和清除历史。可用 `./gradlew :apps:workbenchDesktopApp:run` 试用。
 
 ## KrossForge Terminal
 
@@ -78,6 +78,11 @@ apps/
   terminalDesktopApp/                   Terminal 桌面宿主
   terminalWebApp/                       Terminal 浏览器宿主
   terminalIosApp/                       Terminal SwiftUI / Xcode 宿主
+  workbenchAndroidApp/                  Workbench Android 宿主
+  workbenchDesktopApp/                  Workbench 桌面宿主
+  workbenchWebApp/                      Workbench 浏览器宿主
+  workbenchIosApp/                      Workbench SwiftUI / Xcode 宿主
+products/workbench/app/                 Workbench 组合根、共享 UI 与静态 Framework
 products/workbench/domain/              Workbench 请求、服务与历史契约、响应状态、诊断计时和指标对比
 products/workbench/data/                Workbench Ktor 传输、SSE 解析、设备凭据、SQLite 与 Web 快照
 products/terminal/app/                  Terminal 组合根、共享 UI 与静态 Framework
@@ -96,7 +101,7 @@ config/detekt/                          Detekt 配置与基线
 .github/                                GitHub Actions 工作流与复合 Action
 ```
 
-目前有 **19 个有效 Gradle 模块**，其中 6 个是 Android、Desktop 和 Web 宿主，13 个是共享模块。Showcase 组合 Explorer，Terminal 独立装配自己的 Domain 与 Data，两者共用五个 Foundation 模块。两个 Xcode 宿主和 included build `build-logic` 不计入主构建模块总数。模块边界由 `./gradlew checkArchitecture` 检查，规则见[模块边界](docs/architecture/module-boundaries.md#规则与检查的对应)。
+目前有 **23 个有效 Gradle 模块**，其中 9 个是 Android、Desktop 和 Web 宿主，14 个是共享模块。Showcase 组合 Explorer，Terminal 与 Workbench 各自装配同域 Domain 与 Data，三个产品共用五个 Foundation 模块。三个 Xcode 宿主和 included build `build-logic` 不计入主构建模块总数。模块边界由 `./gradlew checkArchitecture` 检查，规则见[模块边界](docs/architecture/module-boundaries.md#规则与检查的对应)。
 
 基础包名为 `io.github.jiangwz.krossforge`，Android namespace `.android` 与 Showcase Application ID / iOS bundle ID `.showcase` 独立管理。
 

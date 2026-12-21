@@ -38,6 +38,7 @@ jobs:
           :foundation:presentation:designsystem:checkKotlinAbi
           :products:showcase:linkDebugFrameworkIosSimulatorArm64
           :products:terminal:app:linkDebugFrameworkIosSimulatorArm64
+          :products:workbench:app:linkDebugFrameworkIosSimulatorArm64
           --console=plain
       # 仅验证 Swift 宿主能链接 Framework 并构建，不启动应用，也不代替真机或模拟器上的交互验收。
       - name: Swift 宿主构建（Showcase 模拟器，不签名）
@@ -54,6 +55,15 @@ jobs:
           xcodebuild
           -project apps/terminalIosApp/KrossForgeTerminal.xcodeproj
           -scheme KrossForgeTerminal
+          -sdk iphonesimulator
+          -configuration Debug
+          CODE_SIGNING_ALLOWED=NO
+          build
+      - name: Swift 宿主构建（Workbench 模拟器，不签名）
+        run: >
+          xcodebuild
+          -project apps/workbenchIosApp/KrossForgeWorkbench.xcodeproj
+          -scheme KrossForgeWorkbench
           -sdk iphonesimulator
           -configuration Debug
           CODE_SIGNING_ALLOWED=NO
@@ -82,6 +92,7 @@ jobs:
           jvmTest
           :apps:desktopApp:compileKotlin
           :apps:terminalDesktopApp:compileKotlin
+          :apps:workbenchDesktopApp:compileKotlin
           --console=plain
       - name: 上传测试报告
         if: failure()

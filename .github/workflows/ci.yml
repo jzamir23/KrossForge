@@ -124,6 +124,8 @@ jobs:
           :apps:androidApp:assembleDebugAndroidTest
           :apps:terminalAndroidApp:assembleDebug
           :apps:terminalAndroidApp:assembleDebugAndroidTest
+          :apps:workbenchAndroidApp:assembleDebug
+          :apps:workbenchAndroidApp:assembleDebugAndroidTest
           testAndroidHostTest
           --console=plain
       - name: 上传测试报告
@@ -157,12 +159,14 @@ jobs:
           wasmJsBrowserTest
           :apps:webApp:wasmJsBrowserDistribution
           :apps:terminalWebApp:wasmJsBrowserDistribution
+          :apps:workbenchWebApp:wasmJsBrowserDistribution
           --console=plain
       - name: 宿主启动状态单元测试
         run: |
           node --version
           node --test apps/webApp/src/jsTest/bootstrap.test.cjs
           node --test apps/terminalWebApp/src/jsTest/bootstrap.test.cjs
+          node --test apps/workbenchWebApp/src/jsTest/bootstrap.test.cjs
       - name: 上传测试报告
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

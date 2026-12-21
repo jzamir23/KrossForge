@@ -13,6 +13,13 @@
   "apps/terminalIosApp/KrossForgeTerminal/Assets.xcassets/AppIcon.appiconset/AppIcon.png": "cd082ccf6e7d9141bcf64d7c56b3a20eca275c8e67911fb44c548553dc7f7155",
   "apps/terminalWebApp/src/wasmJsMain/resources/apple-touch-icon.png": "08630d63a7623125b00967786f8d8e9131f8d409bbe0d3097b4fbab002192882",
   "apps/webApp/src/wasmJsMain/resources/apple-touch-icon.png": "08630d63a7623125b00967786f8d8e9131f8d409bbe0d3097b4fbab002192882",
+  "apps/workbenchAndroidApp/src/main/res/mipmap-nodpi/ic_launcher.webp": "72dd10c493a9d8837d5f349c487cd0d3edf4badd012b27727a2fe3da90176cf6",
+  "apps/workbenchAndroidApp/src/main/res/mipmap-nodpi/ic_launcher_round.webp": "aec9d808a72d49e4aa972913db30af060d820fd44fcd134e54e45990328a14cd",
+  "apps/workbenchDesktopApp/icons/krossforge.icns": "d8a64ca0ecdca2435b698a0e157aa3cf9d6a96bb2d5cc43a365779962adabb08",
+  "apps/workbenchDesktopApp/icons/krossforge.ico": "4919076f2fbaae7e286af80bd86a4cf76a23b9d17ff0f1bf3517aa03aea4cdf3",
+  "apps/workbenchDesktopApp/src/main/resources/icons/krossforge.png": "71243564ec3a53bacc7656a78ef447fd7091d0b4611f4c8414667161b1dd680c",
+  "apps/workbenchIosApp/KrossForgeWorkbench/Assets.xcassets/AppIcon.appiconset/AppIcon.png": "cd082ccf6e7d9141bcf64d7c56b3a20eca275c8e67911fb44c548553dc7f7155",
+  "apps/workbenchWebApp/src/wasmJsMain/resources/apple-touch-icon.png": "08630d63a7623125b00967786f8d8e9131f8d409bbe0d3097b4fbab002192882",
   "gradle/wrapper/gradle-wrapper.jar": "76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3",
   "products/terminal/data/src/commonMain/sqldelight/databases/1.db": "62825a3326e9f364d837e3193d0f7e1415aaa3334fe8273fdd6a52721c5b121a",
   "products/workbench/data/src/commonMain/sqldelight/databases/1.db": "9bead3cd8ee9aa52aae3a374d781779a317aed25ad9c9c475352f07f7e94eed5"

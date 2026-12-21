@@ -12,7 +12,7 @@
 |---|---|---|---|
 | [`ci.yml`](../../.github/workflows/ci.yml) | 非纯文档 PR、非纯文档推送到 `master`、手动 | `quality`、`jvm`、`android`、`web`（均为 `ubuntu-24.04`） | PR 与手动运行四组检查。仅推送时由 `verify_merge` 判断能否复用结果 |
 | [`platforms.yml`](../../.github/workflows/platforms.yml) | 仅手动 | `apple`（`macos-26`）、`desktop`（`ubuntu-24.04`、`windows-2025`、`macos-26` 矩阵） | 阶段验收和发布前按候选提交手动运行 |
-| [`package.yml`](../../.github/workflows/package.yml) | 仅手动（`product: all \| showcase \| terminal`） | `desktop`（三系统矩阵）、`web` | 按所选产品生成**未签名**安装包与 Web 分发（`krossforge-desktop-*` / `krossforge-terminal-desktop-*`、`krossforge-web` / `krossforge-terminal-web`），保留 14 天；不签名、不公证、不发布 |
+| [`package.yml`](../../.github/workflows/package.yml) | 仅手动（`product: all \| showcase \| terminal \| workbench`） | `desktop`（三系统矩阵）、`web` | 按所选产品生成**未签名**安装包与 Web 分发（`krossforge-desktop-*` / `krossforge-terminal-desktop-*` / `krossforge-workbench-desktop-*`、`krossforge-web` / `krossforge-terminal-web` / `krossforge-workbench-web`），保留 14 天；不签名、不公证、不发布 |
 
 组合 Action [`setup-build`](../../.github/actions/setup-build/action.yml) 安装 Temurin JDK 21，并用 `setup-gradle` 配置 Gradle。`setup-gradle` 使用 `basic` 缓存并校验 Wrapper JAR，Gradle 分发 ZIP 的 SHA-256 由仓库的 `gradle-wrapper.properties` 配置。[setup-gradle 文档](https://github.com/gradle/actions/blob/v6.4.1/docs/setup-gradle.md#gradle-wrapper-validation)
 
@@ -28,11 +28,11 @@
 | 作业 | 命令（以工作流中的 `run` 为准） | 超时 | 失败时的产物（保留 7 天） |
 |---|---|---|---|
 | `quality` | `./gradlew qualityCheck`（架构边界、三语资源、5 个 Foundation ABI、ktlint、Detekt 与检查器单测），再运行 `python3 build-logic/test_foundation_abi.py` | 30 分钟 | `quality-reports`（含 `foundation/**/build/kotlin/abi`） |
-| `jvm` | 十三个共享模块的 `jvmTest` 与 Terminal 的 `verifyCommonMainTerminalDatabaseMigration`、Workbench 的 `verifyCommonMainWorkbenchDatabaseMigration` | 30 分钟 | `jvm-test-reports` |
-| `android` | `:apps:androidApp` 与 `:apps:terminalAndroidApp` 的 `assembleDebug`、`assembleDebugAndroidTest`，以及十三个共享模块的 `testAndroidHostTest` | 40 分钟 | `android-test-reports` |
-| `web` | 十三个共享模块的 `wasmJsBrowserTest`、`:apps:webApp` 与 `:apps:terminalWebApp` 的 `wasmJsBrowserDistribution`，再分别运行 `bootstrap.test.cjs` | 45 分钟 | `web-test-reports` |
-| `apple` | 选择 Xcode 26.4.1；十三个共享模块的 `iosSimulatorArm64Test`、5 个 Foundation 模块实际编译校验 `checkKotlinAbi`，以及 Showcase / Terminal 的 `linkDebugFrameworkIosSimulatorArm64` 与 `xcodebuild` 构建 | 60 分钟 | 无（日志在作业输出中） |
-| `desktop` | 十三个共享模块的 `jvmTest` 与 `:apps:desktopApp`、`:apps:terminalDesktopApp` 的 `compileKotlin` | 45 分钟 | `desktop-test-reports-<os>` |
+| `jvm` | 十四个共享模块的 `jvmTest` 与 Terminal 的 `verifyCommonMainTerminalDatabaseMigration`、Workbench 的 `verifyCommonMainWorkbenchDatabaseMigration` | 30 分钟 | `jvm-test-reports` |
+| `android` | `:apps:androidApp`、`:apps:terminalAndroidApp` 与 `:apps:workbenchAndroidApp` 的 `assembleDebug`、`assembleDebugAndroidTest`，以及十四个共享模块的 `testAndroidHostTest` | 40 分钟 | `android-test-reports` |
+| `web` | 十四个共享模块的 `wasmJsBrowserTest`、`:apps:webApp`、`:apps:terminalWebApp` 与 `:apps:workbenchWebApp` 的 `wasmJsBrowserDistribution`，再分别运行 `bootstrap.test.cjs` | 45 分钟 | `web-test-reports` |
+| `apple` | 选择 Xcode 26.4.1；十四个共享模块的 `iosSimulatorArm64Test`、5 个 Foundation 模块实际编译校验 `checkKotlinAbi`，以及 Showcase / Terminal / Workbench 的 `linkDebugFrameworkIosSimulatorArm64` 与 `xcodebuild` 构建 | 60 分钟 | 无（日志在作业输出中） |
+| `desktop` | 十四个共享模块的 `jvmTest` 与 `:apps:desktopApp`、`:apps:terminalDesktopApp` 与 `:apps:workbenchDesktopApp` 的 `compileKotlin` | 45 分钟 | `desktop-test-reports-<os>` |
 
 四类测试均从根项目按任务名运行，覆盖 Foundation（含黄金 ABI 基线）及 Explorer、Terminal 和 Workbench 的共享模块。Linux 与 macOS 均要求 KGP 能生成全部目标的 ABI。`keepLocallyUnsupportedTargets = false` 使缺少目标的检查与更新明确失败，避免推断改变平台声明的可见范围。`macos-26` 另行验证 Apple 链接与宿主构建。本机复现时使用同样的 Gradle 任务，命令与前置条件见[构建与测试](build-and-test.md)。Wasm 浏览器测试需要 `CHROME_BIN`，见该文第 9 节。
 

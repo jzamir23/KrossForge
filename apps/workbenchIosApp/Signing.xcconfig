@@ -1,0 +1,2 @@
+// 本机签名可选，无本机配置也能构建模拟器。
+#include? "Signing.local.xcconfig"

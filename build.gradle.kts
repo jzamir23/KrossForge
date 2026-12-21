@@ -14,8 +14,8 @@ plugins {
     id("krossforge.quality")
 }
 
-// 仅处理两款 Web 宿主解包后的副本，不修改依赖缓存或其他平台的 Skiko。
-configure(listOf(project(":apps:webApp"), project(":apps:terminalWebApp"))) {
+// 仅处理 Web 宿主解包后的副本，不修改依赖缓存或其他平台的 Skiko。
+configure(listOf(project(":apps:webApp"), project(":apps:terminalWebApp"), project(":apps:workbenchWebApp"))) {
     tasks.withType<UnpackSkikoWasmRuntimeTask>().configureEach {
         val module = outputDir.file("skiko.mjs")
         doLast {

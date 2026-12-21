@@ -1,6 +1,6 @@
 # 模块边界与依赖规则
 
-## 当前十九模块的边界
+## 当前二十三模块的边界
 
 本表记录生产构建脚本的直接项目依赖。所有者在组合根通过 Koin 装配具体适配器，ViewModel 仅依赖 Domain 端口。
 
@@ -16,6 +16,8 @@
 | `:products:terminal:app` | `:products:terminal:{domain,data}`、`:foundation:core:logging`、`:foundation:presentation:{appframe,designsystem}` | 局部 Koin、前台巡检生命周期、总览/编辑/详情与静态 Framework | 平台存储实现、探测协议和其他产品 |
 | `:products:terminal:domain` | 无项目依赖 | 监控目标、URL 与阈值校验、网络与探测状态、诊断统计、仓库与凭据端口 | HTTP 引擎、平台网络 API、数据库 |
 | `:products:terminal:data` | `:products:terminal:domain`、`:foundation:core:preferences`、`:foundation:core:security` | 受控 HTTP 探测、可取消的定时巡检、本机网络观察、目标凭据隔离、SQLDelight 和浏览器存储、局部 Koin 装配 | 页面状态、导航、Explorer 数据或凭据 |
+| `:apps:workbenchAndroidApp`、`:apps:workbenchDesktopApp`、`:apps:workbenchWebApp` | `:products:workbench:app` | 独立入口、窗口、系统栏、浏览器挂载和路由 | 其他产品或请求实现 |
+| `:products:workbench:app` | `:products:workbench:{domain,data}`、`:foundation:core:logging`、`:foundation:presentation:{appframe,designsystem}` | 局部 Koin、调试、对比、历史、服务页面和静态 Framework | HTTP 协议、平台凭据和数据库实现 |
 | `:products:workbench:domain` | 无项目依赖 | 服务配置、凭据状态、历史与请求执行端口、响应状态、阶段计时、诊断结果与 A/B 差值 | JSON、HTTP 引擎和平台 API |
 | `:products:workbench:data` | `:products:workbench:domain`、`:foundation:core:preferences`、`:foundation:core:security` | 服务与历史事务、SQLDelight、Web 同源锁、设备凭据协调、Ktor 单次 POST、取消与超时、解压后字节限量、SSE 分帧与响应映射 | UI 状态、跨产品业务依赖 |
 | `:foundation:presentation:appframe` | `:foundation:core:logging` | 跨产品 UI 无关壳层：`ThemeMode`、`LanguageMode`、`AppLanguage`、`LocalAppLanguage`、`systemLanguageTag`、`scopedStringResource`、`AppTextResourceState` / `rememberPreparedTextResources`、`AppStartupSession` / `reportFirstDraw` | 具体产品文案、业务路由、Domain/Data 逻辑或网络请求 |
@@ -24,9 +26,9 @@
 | `:foundation:core:preferences` | 无项目依赖 | `AppPreferences` 接口、强校验命名空间/节点路径的 `multiplatform-settings` 平台适配与不可写环境内存回退 | 凭据/Token 明文落盘、业务域规则、产品默认存储名 |
 | `:foundation:core:security` | 无项目依赖 | `SecureStorage` 接口、必填作用域（`service`/`account`/`MacKeychainIdentity`）、AndroidKeyStore AES-GCM `noBackup`、iOS Keychain、Desktop JNA、Wasm 会话内存与线程安全包装 | 业务网络请求、UI 提示逻辑、回退明文落盘、产品默认标识 |
 
-iOS Xcode 宿主链接 Showcase 导出的静态 `KrossForgeShared`，通过构建脚本调用 `:products:showcase:embedAndSignAppleFrameworkForXcode`（Debug 与 Release `OTHER_LDFLAGS` 附带 `-lsqlite3`）；它不是 Gradle 子项目。Terminal 的独立 Xcode 工程通过 `:products:terminal:app:embedAndSignAppleFrameworkForXcode` 链接静态 `KrossForgeTerminalShared` 和 `-lsqlite3`。两个 Swift 宿主分别调用各自产品的 UIKit 入口。
+iOS Xcode 宿主链接 Showcase 导出的静态 `KrossForgeShared`，通过构建脚本调用 `:products:showcase:embedAndSignAppleFrameworkForXcode`（Debug 与 Release `OTHER_LDFLAGS` 附带 `-lsqlite3`）；它不是 Gradle 子项目。Terminal 的独立 Xcode 工程通过 `:products:terminal:app:embedAndSignAppleFrameworkForXcode` 链接静态 `KrossForgeTerminalShared` 和 `-lsqlite3`。Workbench 工程通过 `:products:workbench:app:embedAndSignAppleFrameworkForXcode` 链接 `KrossForgeWorkbenchShared` 和 `-lsqlite3`。三个 Swift 宿主分别调用各自产品的 UIKit 入口。
 
-`build-logic` 是经 `pluginManagement { includeBuild("build-logic") }` 接入的 included build，提供 Convention Plugins（含基于项目路径生成的唯一 `archivesName` / `moduleName`）、架构检查和静态检查任务。它不是上表的应用或产品模块，不参与产品依赖图，与主构建共用 `gradle/libs.versions.toml`，所以不计入“十九模块”。使用方式见[开发者指南](../guides/developer-guide.md#2-构建逻辑)。
+`build-logic` 是经 `pluginManagement { includeBuild("build-logic") }` 接入的 included build，提供 Convention Plugins（含基于项目路径生成的唯一 `archivesName` / `moduleName`）、架构检查和静态检查任务。它不是上表的应用或产品模块，不参与产品依赖图，与主构建共用 `gradle/libs.versions.toml`，所以不计入“二十三模块”。使用方式见[开发者指南](../guides/developer-guide.md#2-构建逻辑)。
 
 `:products:<领域>:<模块>` 的 Gradle 组名带有产品域。不同产品可以各自定义 `domain`、`data` 和 `app`，Gradle 按 `group:name` 解析它们。验证同名模块时，需同时检查依赖解析结果和 KLib 清单中的 `unique_name`。详见 [ADR 0012](../adr/0012-v10-terminal-product-and-api-stability.md)。
 
