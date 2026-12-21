@@ -2,7 +2,6 @@ package io.github.jiangwz.krossforge.workbench.app
 
 import io.github.jiangwz.krossforge.workbench.domain.ChatRequest
 import io.github.jiangwz.krossforge.workbench.domain.ChatResult
-import io.github.jiangwz.krossforge.workbench.domain.ChatTarget
 import io.github.jiangwz.krossforge.workbench.domain.Execution
 import io.github.jiangwz.krossforge.workbench.domain.NotSent
 import io.github.jiangwz.krossforge.workbench.domain.Service
@@ -14,8 +13,8 @@ internal fun WorkbenchModel.edit(draft: Draft) {
     val current = state.value
     if (current.running || draft.sourceId != current.draft.sourceId || draft.target != current.draft.target) return
     cancelConfirmation()
-    val origin = if (draft.user.isEmpty() && draft.system.isEmpty()) null else current.draft.origin ?: draft.target
-    update { it.copy(draft = draft.copy(origin = origin), issue = null) }
+    val edited = draft.editedFrom(current.draft)
+    update { it.copy(draft = edited, issue = null) }
 }
 
 internal fun WorkbenchModel.select(service: Service) {
@@ -70,10 +69,11 @@ private suspend fun WorkbenchModel.transmit(draft: Draft, request: ChatRequest, 
     val repo = repository ?: return
     try {
         val reuse = approved?.reuse ?: draft.sourceId?.let { repo.prepareReuse(it, request) }
-        val source = reuse?.source?.target?.takeIf { reuse.requiresConfirmation } ?: draft.origin
+        val source = reuse?.source?.target?.takeIf { reuse.requiresConfirmation }
+            ?: draft.confirmationSource(request.target)
         when {
             state.value.stopping -> finish(request, Execution(ChatResult.Rejected(NotSent.Stopped)))
-            approved == null && source != null && source.changedTo(request.target) ->
+            approved == null && source != null ->
                 update { it.copy(confirmation = PendingSend(source, request, reuse), run = null) }
             else -> {
                 val events = RunEvents(this, request)
@@ -87,9 +87,6 @@ private suspend fun WorkbenchModel.transmit(draft: Draft, request: ChatRequest, 
     }
 }
 
-private fun ChatTarget.changedTo(other: ChatTarget) = providerId != other.providerId || endpoint != other.endpoint ||
-    targetVersion != other.targetVersion || bearer != other.bearer || credentialGeneration != other.credentialGeneration
-
 private fun WorkbenchModel.finish(request: ChatRequest, execution: Execution) {
     update { state ->
         val active = state.run
@@ -99,7 +96,7 @@ private fun WorkbenchModel.finish(request: ChatRequest, execution: Execution) {
             result = execution.result, storageIssue = execution.storageIssue,
             detached = active.detached || (attempted && execution.storageIssue != null),
         )
-        val draft = if (attempted) state.draft.copy(origin = request.target) else state.draft
+        val draft = if (attempted) state.draft.bindInputs(request.target) else state.draft
         state.copy(run = result.takeUnless { active.detached && !inspecting }, draft = draft, stopping = false)
     }
     refresh()

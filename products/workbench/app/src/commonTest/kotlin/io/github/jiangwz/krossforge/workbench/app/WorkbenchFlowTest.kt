@@ -146,6 +146,79 @@ class WorkbenchFlowTest {
     }
 
     @Test
+    fun systemPromptAddedAtAnotherServiceRequiresApprovalOnReturn() = runTest {
+        val store = ControlledStore()
+        val model = WorkbenchModel(this) { store }
+        model.refresh()
+        model.edit(model.state.value.draft.copy(user = "for-first"))
+        model.select(store.services.last())
+        model.edit(model.state.value.draft.copy(system = "for-second"))
+        model.select(store.services.first())
+        model.send()
+        assertTrue(store.calls.isEmpty())
+        val pending = assertNotNull(model.state.value.confirmation)
+        assertEquals(store.services.last().target, pending.source)
+        assertEquals("for-second", pending.draft.system)
+        model.cancelConfirmation()
+        model.edit(model.state.value.draft.copy(system = ""))
+        model.confirm(pending)
+        assertTrue(store.calls.isEmpty())
+        model.send()
+        assertNull(store.calls.single().system)
+        store.complete()
+        testScheduler.runCurrent()
+    }
+
+    @Test
+    fun mixedUserTextNeedsApprovalForEitherDestination() = runTest {
+        val store = ControlledStore()
+        val model = WorkbenchModel(this) { store }
+        model.refresh()
+        model.edit(model.state.value.draft.copy(user = "first"))
+        model.select(store.services.last())
+        model.edit(model.state.value.draft.copy(user = "first and second"))
+        model.send()
+        assertEquals(store.services.first().target, model.state.value.confirmation?.source)
+        model.cancelConfirmation()
+        model.select(store.services.first())
+        model.send()
+        assertTrue(store.calls.isEmpty())
+        val pending = assertNotNull(model.state.value.confirmation)
+        assertEquals(store.services.last().target, pending.source)
+        model.confirm(pending)
+        store.complete()
+        testScheduler.runCurrent()
+        model.send()
+        assertEquals(2, store.calls.size)
+        store.complete()
+        testScheduler.runCurrent()
+    }
+
+    @Test
+    fun reusedInputEditedElsewhereNeedsApprovalEvenForOriginalTarget() = runTest {
+        val store = ControlledStore()
+        val model = WorkbenchModel(this) { store }
+        model.refresh()
+        model.edit(model.state.value.draft.copy(user = "first"))
+        model.send()
+        store.complete()
+        testScheduler.runCurrent()
+        model.reuse(store.calls.single().runId) {}
+        model.select(store.services.last())
+        model.edit(model.state.value.draft.copy(user = "second", system = "another"))
+        model.select(store.services.first())
+        model.send()
+        assertEquals(1, store.calls.size)
+        val pending = assertNotNull(model.state.value.confirmation)
+        assertEquals(store.services.last().target, pending.source)
+        assertNotNull(pending.reuse)
+        model.confirm(pending)
+        assertEquals("second", store.calls.last().user)
+        store.complete()
+        testScheduler.runCurrent()
+    }
+
+    @Test
     fun confirmedDestinationBecomesBaselineForIndependentDraft() = runTest {
         val store = ControlledStore()
         val model = WorkbenchModel(this) { store }

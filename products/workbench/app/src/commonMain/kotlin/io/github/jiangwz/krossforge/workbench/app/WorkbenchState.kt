@@ -25,14 +25,40 @@ internal data class Draft(
     val limit: String = "",
     val includeUsage: Boolean = false,
     val sourceId: String? = null,
-    val origin: ChatTarget? = null,
+    private val userOrigins: List<ChatTarget> = emptyList(),
+    private val systemOrigins: List<ChatTarget> = emptyList(),
 ) {
     override fun toString() = "Draft(***)"
 
     fun forService(service: Service): Draft {
-        val binding = if (user.isEmpty() && system.isEmpty()) null else origin ?: target ?: service.target
-        return copy(target = service.target, model = service.model, origin = binding)
+        val next = copy(target = service.target, model = service.model)
+        return if (target == null) next.bindInputs(service.target) else next
     }
+
+    fun bindInputs(destination: ChatTarget) = copy(
+        userOrigins = if (user.isEmpty()) emptyList() else listOf(destination),
+        systemOrigins = if (system.isEmpty()) emptyList() else listOf(destination),
+    )
+
+    fun editedFrom(old: Draft) = copy(
+        userOrigins = old.userOrigins.edited(old.user, user),
+        systemOrigins = old.systemOrigins.edited(old.system, system),
+    )
+
+    fun confirmationSource(destination: ChatTarget) =
+        (userOrigins + systemOrigins).firstOrNull { it.changedTo(destination) }
+
+    // 每段输入独立追踪。混合编辑保留两个不同目标，足以为任何目的地找出需要确认的来源。
+    private fun List<ChatTarget>.edited(before: String, after: String): List<ChatTarget> = when {
+        after.isEmpty() -> emptyList()
+        before == after || target == null -> this
+        isEmpty() -> listOf(target)
+        first().changedTo(target) -> listOf(first(), target)
+        else -> this
+    }
+
+    private fun ChatTarget.changedTo(other: ChatTarget) = providerId != other.providerId || endpoint != other.endpoint ||
+        targetVersion != other.targetVersion || bearer != other.bearer || credentialGeneration != other.credentialGeneration
 
     fun freeze(): ChatRequest {
         val temp = if (temperature.isBlank()) null else temperature.toDoubleOrNull() ?: invalid()
@@ -48,8 +74,8 @@ internal data class Draft(
 
 internal fun ChatRequest.asDraft(destination: ChatTarget) = Draft(
     destination, model, system.orEmpty(), user, options.streaming, options.temperature?.toString().orEmpty(),
-    options.maxCompletionTokens?.toString().orEmpty(), options.includeUsage, runId, target,
-)
+    options.maxCompletionTokens?.toString().orEmpty(), options.includeUsage, runId,
+).bindInputs(target)
 
 internal class PendingSend(val source: ChatTarget, val draft: ChatRequest, val reuse: RequestReuse?)
 
