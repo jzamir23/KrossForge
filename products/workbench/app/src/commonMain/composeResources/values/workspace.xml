@@ -1,0 +1,17 @@
+<resources>
+    <string name="wb_real">Live requests</string>
+    <string name="wb_examples">Samples</string>
+    <string name="wb_switch_live">Open live mode</string>
+    <string name="wb_busy">Storage is busy. Refresh and retry.</string>
+    <string name="wb_stale">Data changed. Review the current target and history.</string>
+    <string name="wb_bad">Check the fields, lengths and numeric ranges.</string>
+    <string name="wb_protected">Stored data cannot be read safely. It was left untouched.</string>
+    <string name="wb_locked">Unlock secure storage or recover the service.</string>
+    <string name="wb_missing">Enter the credential in Services.</string>
+    <string name="wb_uncertain">Save status unknown. Refresh before making changes.</string>
+    <string name="wb_capacity">Storage limit reached. Release a pin or delete old entries.</string>
+    <string name="wb_running">Running · Return</string>
+    <string name="wb_dismiss">Dismiss</string>
+    <string name="wb_preparing">Preparing or waiting for headers</string>
+    <string name="wb_done_edit">Done editing</string>
+</resources>

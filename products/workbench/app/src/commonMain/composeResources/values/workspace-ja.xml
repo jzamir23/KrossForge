@@ -1,0 +1,17 @@
+<resources>
+    <string name="ja_wb_real">実リクエスト</string>
+    <string name="ja_wb_examples">サンプル</string>
+    <string name="ja_wb_switch_live">実測へ</string>
+    <string name="ja_wb_busy">ストレージが使用中です。再読み込みしてください。</string>
+    <string name="ja_wb_stale">変更があります。送信先と履歴を確認してください。</string>
+    <string name="ja_wb_bad">入力内容と長さ、数値の範囲を確認してください。</string>
+    <string name="ja_wb_protected">保存データを読み取れません。元のデータは保持されています。</string>
+    <string name="ja_wb_locked">安全なストレージのロックを解除するか、サービスを復旧してください。</string>
+    <string name="ja_wb_missing">サービス画面で認証情報を入力してください。</string>
+    <string name="ja_wb_uncertain">保存結果が不明です。再読み込みして確認してください。</string>
+    <string name="ja_wb_capacity">上限に達しました。固定を解除するか古い履歴を削除してください。</string>
+    <string name="ja_wb_running">実行中 · 戻る</string>
+    <string name="ja_wb_dismiss">閉じる</string>
+    <string name="ja_wb_preparing">準備中または応答ヘッダー待ち</string>
+    <string name="ja_wb_done_edit">編集完了</string>
+</resources>

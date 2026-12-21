@@ -1,0 +1,32 @@
+<resources>
+    <string name="ja_wb_hist_all">すべて</string>
+    <string name="ja_wb_hist_other">正常終了以外</string>
+    <string name="ja_wb_hist_session">このセッションに原文あり</string>
+    <string name="ja_wb_hist_summary">概要のみ。元の入力と送信先がないため再利用できません。</string>
+    <string name="ja_wb_hist_note">A または B を選んで固定し、もう一度選ぶと解除できます。原文はこのセッションの直近の記録にのみ残ります。</string>
+    <string name="ja_wb_hist_empty">リクエストの記録はまだありません。</string>
+    <string name="ja_wb_hist_filtered">該当する記録がありません。</string>
+    <string name="ja_wb_hist_pin_a">A に固定</string>
+    <string name="ja_wb_hist_pin_b">B に固定</string>
+    <string name="ja_wb_hist_unpin">%1$s の固定を解除</string>
+    <string name="ja_wb_hist_details">詳細を見る</string>
+    <string name="ja_wb_hist_less">詳細を閉じる</string>
+    <string name="ja_wb_hist_reuse">下書きにコピー</string>
+    <string name="ja_wb_hist_clear">履歴をすべて消去</string>
+    <string name="ja_wb_hist_confirm_clear">非表示の記録を含む全履歴と、関連する固定や下書きを削除しますか？進行中のリクエストは履歴に残りません。サービスと認証情報は保持されます。</string>
+    <string name="ja_wb_hist_confirm_delete">この記録と原文、関連する固定や下書きを削除しますか？</string>
+    <string name="ja_wb_hist_service">サービス ID</string>
+    <string name="ja_wb_hist_unavailable">確認不可</string>
+    <string name="ja_wb_hist_omitted">未送信</string>
+    <string name="ja_wb_hist_system">システムプロンプト</string>
+    <string name="ja_wb_hist_no_text">応答本文なし</string>
+    <string name="ja_wb_hist_choose">履歴から選択</string>
+    <string name="ja_wb_hist_missing">履歴で異なる記録を A と B に固定します。新しく B を作るには、A を下書きにコピーし、編集して手動で送信します。</string>
+    <string name="ja_wb_hist_delta">指標の差</string>
+    <string name="ja_wb_hist_completion">正常終了までの時間</string>
+    <string name="ja_wb_hist_input">入力トークン</string>
+    <string name="ja_wb_hist_output">出力トークン</string>
+    <string name="ja_wb_hist_delta_hint">「—」は値が不明または比較できないことを示します。完了時間は両方が正常終了した場合、トークン数はサービス・送信先バージョン・モデルが同じ場合のみ比較します。</string>
+    <string name="ja_wb_hist_different">相違あり</string>
+    <string name="ja_wb_hist_same">一致</string>
+</resources>

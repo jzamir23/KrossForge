@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 模块化交错 K 底部柔和投影（严格保留在 66dp 安全区内部） -->
+    <group android:translateY="1.2">
+        <path
+            android:fillColor="#3804070D"
+            android:pathData="M 39.87,32.06 A 4.43,4.43 0 0 1 44.30,36.49 L 44.30,71.51 A 4.43,4.43 0 0 1 39.87,75.94 A 4.43,4.43 0 0 1 35.44,71.51 L 35.44,36.49 A 4.43,4.43 0 0 1 39.87,32.06 Z" />
+        <path
+            android:fillColor="#3804070D"
+            android:pathData="M 46.00,50.62 L 66.25,31.84 A 4.32,4.32 0 0 1 72.13,38.19 L 51.88,56.96 A 4.32,4.32 0 0 1 46.00,50.62 Z" />
+        <path
+            android:fillColor="#3804070D"
+            android:pathData="M 53.37,48.95 L 72.78,69.83 A 4.32,4.32 0 0 1 66.44,75.72 L 47.04,54.83 A 4.32,4.32 0 0 1 53.37,48.95 Z" />
+    </group>
+
+    <!-- 垂直主干胶囊 -->
+    <path android:pathData="M 39.87,32.06 A 4.43,4.43 0 0 1 44.30,36.49 L 44.30,71.51 A 4.43,4.43 0 0 1 39.87,75.94 A 4.43,4.43 0 0 1 35.44,71.51 L 35.44,36.49 A 4.43,4.43 0 0 1 39.87,32.06 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="44.09"
+                android:endY="75.73"
+                android:startX="35.86"
+                android:startY="32.27"
+                android:type="linear">
+                <item
+                    android:color="#FFA8C7FF"
+                    android:offset="0" />
+                <item
+                    android:color="#FF4A8BFF"
+                    android:offset="0.5" />
+                <item
+                    android:color="#FF2459A6"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 上锻造臂 -->
+    <path android:pathData="M 46.00,50.62 L 66.25,31.84 A 4.32,4.32 0 0 1 72.13,38.19 L 51.88,56.96 A 4.32,4.32 0 0 1 46.00,50.62 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="70.88"
+                android:endY="33.33"
+                android:startX="47.88"
+                android:startY="53.16"
+                android:type="linear">
+                <item
+                    android:color="#FF10B981"
+                    android:offset="0" />
+                <item
+                    android:color="#FF2BD9C5"
+                    android:offset="0.55" />
+                <item
+                    android:color="#FFB5FFF3"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 严格裁剪在上锻造臂内部的交叠压合阴影 -->
+    <group>
+        <clip-path android:pathData="M 46.00,50.62 L 66.25,31.84 A 4.32,4.32 0 0 1 72.13,38.19 L 51.88,56.96 A 4.32,4.32 0 0 1 46.00,50.62 Z" />
+        <path
+            android:fillColor="#6B06101E"
+            android:pathData="M 54.14,48.23 L 73.55,69.11 A 5.38,5.38 0 0 1 65.67,76.44 L 46.26,55.55 A 5.38,5.38 0 0 1 54.14,48.23 Z" />
+    </group>
+
+    <!-- 下支撑臂 -->
+    <path android:pathData="M 53.37,48.95 L 72.78,69.83 A 4.32,4.32 0 0 1 66.44,75.72 L 47.04,54.83 A 4.32,4.32 0 0 1 53.37,48.95 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="71.09"
+                android:endY="74.67"
+                android:startX="49.78"
+                android:startY="52.31"
+                android:type="linear">
+                <item
+                    android:color="#FFDCEAFF"
+                    android:offset="0" />
+                <item
+                    android:color="#FF6EA6FF"
+                    android:offset="0.48" />
+                <item
+                    android:color="#FF2459A6"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 节点铆点微光，呼应跨端汇合枢纽 -->
+    <path
+        android:fillColor="#EBFFFFFF"
+        android:pathData="M 48.62,52.10 A 1.37,1.37 0 1 0 51.36,52.10 A 1.37,1.37 0 1 0 48.62,52.10 Z" />
+</vector>

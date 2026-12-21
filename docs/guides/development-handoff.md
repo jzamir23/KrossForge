@@ -2,7 +2,7 @@
 
 当前项目版本为 **1.0.0**，已完成 [Phase 4 工程验收](../platform-support/v1.0-validation.md)。先读 [README](../../README.md)、[模块边界](../architecture/module-boundaries.md) 与 [ADR 0011](../adr/0011-github-explorer-and-client-architecture.md)；新增产品遵循[新产品接入指南](product-onboarding.md)；改构建、规则或 CI 时再读 [开发者指南](developer-guide.md)、[静态检查指南](static-analysis.md)、[持续集成](ci.md) 与 [ADR 0010](../adr/0010-engineering-toolchain-and-ci.md)。[原始需求 V1.0](../architecture/requirements-v1.0.md) 是长期目标，不是已实现清单。
 
-当前主构建共 19 个有效 Gradle 模块，包含六个宿主与十三个共享模块。两个 iOS 工程由 Xcode 构建。Terminal 入口为 `products/terminal/app`，独立宿主位于 `apps/terminal*App`。各平台测试与限制见 [V1.0 实施计划](../architecture/v1.0-terminal-plan.md)。产品隔离与公共 API 决策见 [ADR 0012](../adr/0012-v10-terminal-product-and-api-stability.md)。
+当前主构建共 23 个有效 Gradle 模块，包含九个宿主与十四个共享模块。三个 iOS 工程由 Xcode 构建。Terminal 入口为 `products/terminal/app`，独立宿主位于 `apps/terminal*App`。各平台测试与限制见 [V1.0 实施计划](../architecture/v1.0-terminal-plan.md)。产品隔离与公共 API 决策见 [ADR 0012](../adr/0012-v10-terminal-product-and-api-stability.md)。
 
 编辑页保存凭据时传入用户确认的目标快照，检测到过期编辑时提示重新打开。浏览器历史仅携带路由及 UUID，凭据不进入路由或可恢复状态。目标与历史订阅会立即响应本实例写入，订阅期间每 5 秒重读一次共享存储，宿主销毁时关闭平台并取消巡检。
 
@@ -49,7 +49,7 @@
 
 1. **回归基线**。代码提交 `c82d956` 的三层 CI 均已通过。标签 `v1.0.0` 包含[验收记录](../platform-support/v1.0-validation.md)和 5 个 Foundation 模块的 ABI 基线。
    - 两个产品共用 Design System 的 `KrossForgeLazyListScrollbar` 和 `KrossForgeColumnScrollbar`。改动时同时检查列表、编辑页和窄屏滚动容器。
-   - Safari 27.2 已通过复测。两个 Web 宿主均在解包 Skiko 后处理 JS 到 Wasm 的尾调用。升级 Compose、Skiko 或压缩器时，按[Web 验收记录](../platform-support/v1.0-validation.md#web)复核压缩产物、首屏和输入后的实际画面。
+   - Showcase 与 Terminal 已通过 Safari 27.2 复测，Workbench 尚待实测。三个 Web 宿主均在解包 Skiko 后处理 JS 到 Wasm 的尾调用。升级 Compose、Skiko 或压缩器时，按[Web 验收记录](../platform-support/v1.0-validation.md#web)复核压缩产物、首屏和输入后的实际画面。
    - Android 默认网络观察器已改为按网络身份处理回调。Pixel API 37 修复版的前台断网、恢复、切网及离线冷启动均通过。GT6-CAR 的 Wi-Fi 断开与恢复来自修复前的实测。发布前如需同一构建的双设备证据，需补测车机。
    - macOS 打包应用已通过 GUI 操作、Keychain 跨进程恢复与清除、SQLite 完整性检查。
    - iPhone 开发描述文件有有效期，后续真机验证需核对签名状态。Windows MSI 已安装并通过 Session 1 验收，复测窗口时需核对启动器的子进程。Codex 云端 Debian 13 已完成 DEB 解包、Xvfb 交互和隔离密钥环验收。重连时使用当前会话「Set up SSH」提供的完整环境 ID 和主机指纹，保留 `%n` 以传递原始大小写。
@@ -61,8 +61,10 @@
 V1.1 Workbench（AI / LLM 接口工作台）已通过设计评审和 Phase 0 传输原型验证。用户确认首版面向开发者调试接口，验证流式响应、错误和耗时，手动对比两次结果。
 
 1. 先读[需求与验收标准](../architecture/v1.1-workbench-requirements.md)中的 A/B 示例和 W01–W15，再核对 [ADR 0013](../adr/0013-workbench-request-diagnostics.md)。
-2. Phase 2 的数据入口为 `createWorkbenchRepository`。产品实例持有一份 `WorkbenchRepository`，销毁时关闭。Android 传应用上下文，JVM 工厂为挂起函数。启动和窗口恢复时调用 `refresh`，遇到 `Pending` 禁止发送，通过 `recover` 重新核对设备槽位。显示 `StorageMode` 和 `CredentialState`，区分仅会话、未输入、需要恢复及设备保存。
+2. Phase 3 入口在 `products/workbench/app` 与 `apps/workbench*App`。默认离线，服务页始终操作真实本地配置。实测模式的调试、历史、对比共用同一个产品实例。手动发送和重试会访问完整 HTTPS 地址。真实凭据不得用于自动化。
+3. Phase 2 的数据入口为 `createWorkbenchRepository`。产品实例持有一份 `WorkbenchRepository`，销毁时关闭。Android 传应用上下文，JVM 工厂为挂起函数。启动和窗口恢复时调用 `refresh`，遇到 `Pending` 禁止发送，通过 `recover` 重新核对设备槽位。显示 `StorageMode` 和 `CredentialState`，区分仅会话、未输入、需要恢复及设备保存。
    - 保存、改址、轮换和删除传入用户看到的旧 `ChatTarget`。新建时才省略旧目标。设备保存须显式选择，配置名、模型及地址只能包含非敏感内容。
    - 每次发送创建新的 UUID。复用输入先 `prepareReuse`，编辑后重新准备，确认时将该对象与对应确认传给 `send`。独立调用底层执行器会绕开数据层的历史校验。发送前主动停止显示 `NotSent.Stopped`。请求已执行但摘要保存失败时保留结果，不重发。遇到 `Unconfirmed` 提示保存结果未确认，刷新后核对，不能直接重放操作。
-   - 清空后释放页面上的固定项和派生草稿。关闭、删除和清空都不能将正文写入恢复状态。Phase 3 接入宿主，再验证生命周期、路由、日志和敏感输入清理。详见[实施记录](../architecture/v1.1-workbench-plan.md)。
-3. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。
+   - 清空后释放页面上的固定项和派生草稿。关闭、删除和清空都不能将正文写入恢复状态。跨端验收需验证生命周期、路由、日志和敏感输入清理。详见[实施记录](../architecture/v1.1-workbench-plan.md)。
+4. Phase 3 功能与独立复审记录见[实施计划](../architecture/v1.1-workbench-plan.md#phase-3交付可操作的六端应用)。优先补 Android 仪器测试与移动端生命周期验证、Safari 实绘和各端长文本交互。受控 HTTPS 测试没有访问外部模型，真实服务 A/B 仍需单独确认目标和预算。
+5. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。

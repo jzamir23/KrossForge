@@ -1,0 +1,32 @@
+<resources>
+    <string name="zh_wb_hist_all">全部</string>
+    <string name="zh_wb_hist_other">未正常完成</string>
+    <string name="zh_wb_hist_session">本次会话有原文</string>
+    <string name="zh_wb_hist_summary">仅有摘要，缺少原始输入和地址，无法复用。</string>
+    <string name="zh_wb_hist_note">选择 A 或 B 固定记录，再点一次取消。仅保留本次会话最近几条记录的原文。</string>
+    <string name="zh_wb_hist_empty">暂无请求记录。</string>
+    <string name="zh_wb_hist_filtered">没有符合筛选条件的记录。</string>
+    <string name="zh_wb_hist_pin_a">固定为 A</string>
+    <string name="zh_wb_hist_pin_b">固定为 B</string>
+    <string name="zh_wb_hist_unpin">取消固定 %1$s</string>
+    <string name="zh_wb_hist_details">查看详情</string>
+    <string name="zh_wb_hist_less">收起详情</string>
+    <string name="zh_wb_hist_reuse">复用到草稿</string>
+    <string name="zh_wb_hist_clear">清空全部历史</string>
+    <string name="zh_wb_hist_confirm_clear">删除全部记录，包括筛选隐藏的记录，并清除关联的固定项和草稿？进行中的请求结束后不会写入历史。服务和凭据将保留。</string>
+    <string name="zh_wb_hist_confirm_delete">删除这条记录、原文及关联的固定项和草稿？</string>
+    <string name="zh_wb_hist_service">服务 ID</string>
+    <string name="zh_wb_hist_unavailable">无法核对</string>
+    <string name="zh_wb_hist_omitted">未发送</string>
+    <string name="zh_wb_hist_system">系统提示</string>
+    <string name="zh_wb_hist_no_text">未收到正文</string>
+    <string name="zh_wb_hist_choose">从历史选择</string>
+    <string name="zh_wb_hist_missing">在历史页分别固定 A、B 两条记录。也可以复用 A 到草稿，编辑后手动发送 B。</string>
+    <string name="zh_wb_hist_delta">指标差值</string>
+    <string name="zh_wb_hist_completion">正常完成耗时</string>
+    <string name="zh_wb_hist_input">输入 Token</string>
+    <string name="zh_wb_hist_output">输出 Token</string>
+    <string name="zh_wb_hist_delta_hint">“—”表示数据缺失或不可比。仅两次都正常完成时比较完成耗时。仅服务、目标版本和模型相同时比较 Token。</string>
+    <string name="zh_wb_hist_different">有差异</string>
+    <string name="zh_wb_hist_same">相同</string>
+</resources>

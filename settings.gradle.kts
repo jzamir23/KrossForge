@@ -65,6 +65,9 @@ include(
     ":apps:terminalAndroidApp",
     ":apps:terminalDesktopApp",
     ":apps:terminalWebApp",
+    ":apps:workbenchAndroidApp",
+    ":apps:workbenchDesktopApp",
+    ":apps:workbenchWebApp",
     ":foundation:core:logging",
     ":foundation:core:preferences",
     ":foundation:core:security",
@@ -77,5 +80,6 @@ include(
     ":products:terminal:domain",
     ":products:terminal:data",
     ":products:workbench:domain",
+    ":products:workbench:app",
     ":products:workbench:data",
 )

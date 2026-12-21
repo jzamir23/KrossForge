@@ -1,0 +1,29 @@
+<resources>
+    <string name="zh_wb_svc_note">保存时仅在本地校验配置。请勿在名称、模型和地址中填写密钥。</string>
+    <string name="zh_wb_svc_database">服务配置保存在本机数据库中。</string>
+    <string name="zh_wb_svc_browser">配置保存在当前浏览器中，刷新网页会清除全部密钥。</string>
+    <string name="zh_wb_svc_running">请先停止当前请求或等待请求结束，再修改服务。</string>
+    <string name="zh_wb_svc_fallback">设备未能保存密钥，密钥仅在本次会话可用。</string>
+    <string name="zh_wb_svc_recover">继续上次操作</string>
+    <string name="zh_wb_svc_delete">确认删除此服务、密钥及其全部历史记录？删除后无法撤销。</string>
+    <string name="zh_wb_svc_edit">编辑服务</string>
+    <string name="zh_wb_svc_pending">密钥已锁定。请先完成中断的更新或删除操作。恢复后可能需要重新输入密钥。</string>
+    <string name="zh_wb_svc_device">Bearer · 已保存到设备安全区</string>
+    <string name="zh_wb_svc_session">Bearer · 仅本次会话</string>
+    <string name="zh_wb_svc_missing">Bearer · 缺少密钥，暂时无法发送</string>
+    <string name="zh_wb_svc_none">无鉴权</string>
+    <string name="zh_wb_svc_check">服务返回 HTTP 401，请核对密钥后再发送。</string>
+    <string name="zh_wb_svc_changed">保存新地址或关闭 Bearer 会清除旧密钥。新地址使用 Bearer 时请重新输入密钥。</string>
+    <string name="zh_wb_svc_model">默认模型</string>
+    <string name="zh_wb_svc_limits">名称和模型必填，UTF-8 上限分别为 120 和 256 字节。完整 HTTPS 地址最多 1024 个 ASCII 字符，不含用户信息、查询参数或片段。各项均不能包含控制字符。</string>
+    <string name="zh_wb_svc_auth">鉴权方式</string>
+    <string name="zh_wb_svc_keep">保留密钥</string>
+    <string name="zh_wb_svc_replace">输入新密钥</string>
+    <string name="zh_wb_svc_clear">清除密钥</string>
+    <string name="zh_wb_svc_skip">稍后填写密钥</string>
+    <string name="zh_wb_svc_required">保存后此服务将没有密钥。发送前请先补充密钥。</string>
+    <string name="zh_wb_svc_secret">Bearer 密钥</string>
+    <string name="zh_wb_svc_format">仅填写密钥，不含 Bearer 前缀。限 1 至 512 个可见 ASCII 字符，不能包含空格。</string>
+    <string name="zh_wb_svc_remember">在此设备上记住密钥</string>
+    <string name="zh_wb_svc_volatile">密钥仅在本次会话可用，关闭应用或刷新网页后会清除。</string>
+</resources>

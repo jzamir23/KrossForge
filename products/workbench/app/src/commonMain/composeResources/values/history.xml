@@ -1,0 +1,32 @@
+<resources>
+    <string name="wb_hist_all">All</string>
+    <string name="wb_hist_other">Incomplete</string>
+    <string name="wb_hist_session">Text available this session</string>
+    <string name="wb_hist_summary">Summary only. The original input and endpoint are unavailable for reuse.</string>
+    <string name="wb_hist_note">Select A or B to pin a run. Select it again to unpin. Only recent runs in this session retain the original text.</string>
+    <string name="wb_hist_empty">No requests recorded yet.</string>
+    <string name="wb_hist_filtered">No runs match this filter.</string>
+    <string name="wb_hist_pin_a">Pin as A</string>
+    <string name="wb_hist_pin_b">Pin as B</string>
+    <string name="wb_hist_unpin">Unpin %1$s</string>
+    <string name="wb_hist_details">View details</string>
+    <string name="wb_hist_less">Hide details</string>
+    <string name="wb_hist_reuse">Copy to draft</string>
+    <string name="wb_hist_clear">Clear all history</string>
+    <string name="wb_hist_confirm_clear">Delete all records, including hidden ones, and clear their pins and drafts? Requests in progress will finish without saving. Services and credentials will stay intact.</string>
+    <string name="wb_hist_confirm_delete">Delete this run, its original text and any associated pin or draft?</string>
+    <string name="wb_hist_service">Service ID</string>
+    <string name="wb_hist_unavailable">Cannot verify</string>
+    <string name="wb_hist_omitted">Not sent</string>
+    <string name="wb_hist_system">System prompt</string>
+    <string name="wb_hist_no_text">No response text received</string>
+    <string name="wb_hist_choose">Select from history</string>
+    <string name="wb_hist_missing">Pin two different runs as A and B in History. To prepare a new B, copy A to a draft, edit it and send manually.</string>
+    <string name="wb_hist_delta">Differences</string>
+    <string name="wb_hist_completion">Time to completion</string>
+    <string name="wb_hist_input">Input tokens</string>
+    <string name="wb_hist_output">Output tokens</string>
+    <string name="wb_hist_delta_hint">A dash means the values are missing or not comparable. Completion requires two normal finishes. Token differences require the same service, target version and model.</string>
+    <string name="wb_hist_different">Different</string>
+    <string name="wb_hist_same">Same</string>
+</resources>

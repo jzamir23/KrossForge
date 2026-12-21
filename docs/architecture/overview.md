@@ -25,7 +25,7 @@ KrossForge 用 Kotlin Multiplatform + Compose Multiplatform 构建可独立装�
 
 ## 当前工程
 
-[Gradle 设置](../../settings.gradle.kts) 声明十九个业务与基础工程模块；另有 `build-logic` included build 提供 Convention Plugins 与检查任务，它不计入这十九个模块，也不出现在下图。图中实线表示构建脚本直接声明的项目依赖，箭头指向被依赖方。三个桌面 OS 共用 Desktop/JVM 宿主。虚线表示各 Xcode 宿主分别链接静态 Framework `KrossForgeShared` 和 `KrossForgeTerminalShared`，两者均附带 `-lsqlite3`。SwiftUI 通过 `UIViewControllerRepresentable` 调用 `MainViewController()`。Apple 目标为 `iosArm64` 和 `iosSimulatorArm64`，最低部署版本为 iOS 15.0。各模块的职责和公开依赖见[模块边界](module-boundaries.md)。
+[Gradle 设置](../../settings.gradle.kts) 声明二十三个业务与基础工程模块；另有 `build-logic` included build 提供 Convention Plugins 与检查任务，它不计入这二十三个模块，也不出现在下图。图中实线表示构建脚本直接声明的项目依赖，箭头指向被依赖方。三个桌面 OS 共用 Desktop/JVM 宿主。虚线表示各 Xcode 宿主分别链接静态 Framework `KrossForgeShared`、`KrossForgeTerminalShared` 和 `KrossForgeWorkbenchShared`，三者均附带 `-lsqlite3`。SwiftUI 通过 `UIViewControllerRepresentable` 调用 `MainViewController()`。Apple 目标为 `iosArm64` 和 `iosSimulatorArm64`，最低部署版本为 iOS 15.0。各模块的职责和公开依赖见[模块边界](module-boundaries.md)。
 
 ```mermaid
 graph TD
@@ -57,6 +57,15 @@ graph TD
     TerminalData --> TerminalDomain
     TerminalData --> Preferences
     TerminalData --> Security
+    WAndroid[apps:workbenchAndroidApp] --> Workbench[products:workbench:app]
+    WDesktop[apps:workbenchDesktopApp] --> Workbench
+    WWeb[apps:workbenchWebApp] --> Workbench
+    WiOS[Workbench SwiftUI 宿主] -.-> Workbench
+    Workbench --> Frame
+    Workbench --> Design
+    Workbench --> Logging
+    Workbench --> WorkbenchData
+    Workbench --> WorkbenchDomain
     WorkbenchData[products:workbench:data] --> WorkbenchDomain[products:workbench:domain]
     WorkbenchData --> Preferences
     WorkbenchData --> Security

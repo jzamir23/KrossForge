@@ -36,23 +36,31 @@ Android SDK 本机路径通过 IDE、环境或未提交的 `local.properties` �
 
 ```sh
 ./gradlew :apps:androidApp:assembleDebug :apps:androidApp:assembleDebugAndroidTest \
-  :apps:terminalAndroidApp:assembleDebug :apps:terminalAndroidApp:assembleDebugAndroidTest
-./gradlew :apps:androidApp:connectedDebugAndroidTest :apps:terminalAndroidApp:connectedDebugAndroidTest
+  :apps:terminalAndroidApp:assembleDebug :apps:terminalAndroidApp:assembleDebugAndroidTest \
+  :apps:workbenchAndroidApp:assembleDebug :apps:workbenchAndroidApp:assembleDebugAndroidTest
+./gradlew :apps:androidApp:connectedDebugAndroidTest :apps:terminalAndroidApp:connectedDebugAndroidTest \
+  :apps:workbenchAndroidApp:connectedDebugAndroidTest
 ```
 
-第二条需要连接可用设备或启动模拟器；可先用 `adb devices` 检查。Showcase 和 Terminal 的安装 ID 分别为 `io.github.jiangwz.krossforge.showcase` 和 `io.github.jiangwz.krossforge.terminal`，与各自的 Android namespace 区分。仅构建测试 APK 不代表仪器测试已运行。
+第二条需要连接可用设备或启动模拟器；可先用 `adb devices` 检查。Showcase、Terminal 和 Workbench 的安装 ID 分别为 `io.github.jiangwz.krossforge.showcase`、`io.github.jiangwz.krossforge.terminal` 和 `io.github.jiangwz.krossforge.workbench`，与各自的 Android namespace 区分。仅构建测试 APK 不代表仪器测试已运行。
 
 `ShowcaseTest` 与 `AndroidSecureStorageTest` 分别覆盖中、英、日文切换、计数/重置、Activity recreation（含跨重建容器与平台资源存活）、有效主题与系统栏、配置监听使用最新主题、不改进程 Locale、动态 `LocalConfiguration` 语言更新和语言切换后保持滚动，以及 Explorer 列表筛选/收藏/导航详情、搜索历史下拉、下拉刷新、Token 弹窗草稿校验、系统返回、横屏/窄屏软键盘适配、多 `service` AndroidKeyStore 隔离与首帧日志去重。配置测试使用局部 Configuration 拷贝与受控伪仓库，不修改设备系统设置；滚动测试使用受控窄短窗口。Activity recreation 不等于进程死亡或所有平台状态恢复验证。
 
 ## 3. 共享逻辑测试
 
-优先运行不需要 Apple SDK 或浏览器的 JVM 测试（涵盖全部 13 个共享模块）：
+优先运行不需要 Apple SDK 或浏览器的 JVM 测试（涵盖全部 14 个共享模块）：
 
 ```sh
 ./gradlew jvmTest :products:terminal:data:verifyCommonMainTerminalDatabaseMigration :products:workbench:data:verifyCommonMainWorkbenchDatabaseMigration
 ```
 
 回归覆盖日志级别与过滤、`AppPreferences` 命名空间隔离、`SecureStorage`（内存与 JNA 绑定布局）、AppFrame 文案与首帧上报、Design System 窗口断点、Terminal 巡检与凭据隔离、Workbench 单次 Ktor 请求、响应解析与诊断计时、Explorer 领域规则/分页、Ktor `MockEngine`、SQLDelight 真实 SQLite 持久化、`ViewModel` 状态流及 Showcase 多语言/启动会话。Workbench Data 使用独立的空库夹具验证 v1 到 v2 的迁移。JVM 进程测试会在隔离临时目录启动 Java 子进程并中止测试进程，使用合成槽位，不访问系统凭据。浏览器测试需要支持 Web Locks 和同源弹窗。Workbench Data 的 JVM 测试用 JDK 自带的 keytool 生成临时回环证书，仅测试客户端信任。Wasm 测试通过 Karma 同源路由核对 Cookie、缓存策略、跳转和断连，不依赖外部模型。测试数量以本次任务报告为准，不能把 `NO-SOURCE` 当作执行成功。
+
+单独验证 Workbench 实测模式的发送与重开流程时，可运行以下命令。子进程在独立用户目录使用临时证书和本地 HTTPS 服务，验证重复发送只产生一次 POST、响应结束前模型已收到首段、重开仓库后仅保留摘要。无需真实凭据或外部模型。
+
+```sh
+./gradlew :products:workbench:app:jvmTest --tests '*LoopbackTest' --rerun
+```
 
 本地需要确认两个窗口的可见状态时，可在已安装 Chrome 的桌面环境执行以下命令。测试运行器为本次 Chrome 测试进程允许弹窗，使用隔离的测试存储。默认 CI 仍使用 Chrome Headless。
 
@@ -87,29 +95,31 @@ Host tests 与 `connectedDebugAndroidTest` 是不同层次，不互相替代。�
 ## 4. Desktop（macOS / Windows / Linux）
 
 ```sh
-./gradlew :apps:desktopApp:compileKotlin :apps:terminalDesktopApp:compileKotlin
+./gradlew :apps:desktopApp:compileKotlin :apps:terminalDesktopApp:compileKotlin :apps:workbenchDesktopApp:compileKotlin
 ./gradlew :apps:desktopApp:run
 ./gradlew :apps:terminalDesktopApp:run
-./gradlew :apps:desktopApp:packageDistributionForCurrentOS :apps:terminalDesktopApp:packageDistributionForCurrentOS
+./gradlew :apps:workbenchDesktopApp:run
+./gradlew :apps:desktopApp:packageDistributionForCurrentOS :apps:terminalDesktopApp:packageDistributionForCurrentOS :apps:workbenchDesktopApp:packageDistributionForCurrentOS
 ```
 
-验证本机运行时，请分别启动 Gradle 的 `run` 和当前系统的分发包。Showcase 进入 Explorer 列表，Terminal 检查目标增删、探测状态与重启后的本地记录。桌面 ViewModel 使用 Swing 提供的 `Dispatchers.Main`；分发包使用裁剪后的 JRE，还要能初始化 SQLite 并完成 HTTPS 查询。有足够多的结果时，滚动或拖拽右侧滑块应能查看后续条目。
+验证本机运行时，请分别启动 Gradle 的 `run` 和当前系统的分发包。Showcase 进入 Explorer 列表，Terminal 检查目标增删、探测状态与重启后的本地记录。Workbench 回放两个样例并交换 A/B，确认首段相差 100 ms，断流结果无用量时显示“—”。使用合成服务检查本地保存、重启和删除。桌面 ViewModel 使用 Swing 提供的 `Dispatchers.Main`；分发包使用裁剪后的 JRE，还要能初始化 SQLite。已支持联网的产品需验证 HTTPS 查询。有足够多的结果时，滚动或拖拽右侧滑块应能查看后续条目。
 
 `run` 打开窗口，关闭窗口后结束。窗口可拖动验证 Compact/Medium/Expanded 分类、实际单/双列、主题与计数交互。当前默认窗口 1100 × 800 dp，只是初始窗口大小，不锁死内容。建议检查 320/390/600/640/720/840/1100/2560 宽度：600 dp 虽属于 Medium，但面板空间不足时仍单列；超宽窗口内容居中且最大 1200 dp。设备大字体应检查回退、换行、滚动与最小触摸目标，不能只依据字体倍率单元测试判定原生 UI 体验通过。
 
-打包配置提供 DMG、MSI、DEB，但 `packageDistributionForCurrentOS` 仅针对当前 OS，不是跨 OS 打包器。各 OS 按插件要求安装原生打包工具；产物分别在 `apps/desktopApp/build/compose/binaries/` 和 `apps/terminalDesktopApp/build/compose/binaries/` 下查找。macOS 打包或运行不能证明 Windows/Linux 通过，签名、公证和安装体验也应另验。macOS `jpackage` 不接受首段为 0 的版本号，因此 `macosPackage` 独立设为 `1.0.0`；项目 SemVer 当前也为 `1.0.0`。核对提交或 SHA256 以区分同名历史安装包。
+打包配置提供 DMG、MSI、DEB，但 `packageDistributionForCurrentOS` 仅针对当前 OS，不是跨 OS 打包器。各 OS 按插件要求安装原生打包工具；产物分别在 `apps/desktopApp/build/compose/binaries/`、`apps/terminalDesktopApp/build/compose/binaries/` 和 `apps/workbenchDesktopApp/build/compose/binaries/` 下查找。macOS 打包或运行不能证明 Windows/Linux 通过，签名、公证和安装体验也应另验。macOS `jpackage` 不接受首段为 0 的版本号，因此 `macosPackage` 独立设为 `1.0.0`；项目 SemVer 当前也为 `1.0.0`。核对提交或 SHA256 以区分同名历史安装包。
 
 ## 5. Web / Kotlin Wasm
 
 ```sh
 ./gradlew :apps:webApp:wasmJsBrowserDevelopmentRun
 ./gradlew :apps:terminalWebApp:wasmJsBrowserDevelopmentRun
-./gradlew :apps:webApp:wasmJsBrowserDistribution :apps:terminalWebApp:wasmJsBrowserDistribution
+./gradlew :apps:workbenchWebApp:wasmJsBrowserDevelopmentRun
+./gradlew :apps:webApp:wasmJsBrowserDistribution :apps:terminalWebApp:wasmJsBrowserDistribution :apps:workbenchWebApp:wasmJsBrowserDistribution
 ```
 
-前两条分别启动开发服务器，验证完一套后停止再运行另一套。第三条生成两个可部署的浏览器分发。根据任务输出定位产物，在静态 HTTP 服务中验证，不把直接打开本地文件作为部署验收。检查浏览器 WasmGC 支持、控制台错误、加载、窗口变化及交互；浏览器刷新不承诺恢复本次 UI 状态。
+前三条分别启动开发服务器，验证完一套后停止再运行下一套。第四条生成三个可部署的浏览器分发。根据任务输出定位产物，在静态 HTTP 服务中验证，不把直接打开本地文件作为部署验收。检查浏览器 WasmGC 支持、控制台错误、加载、窗口变化及交互；浏览器刷新不承诺恢复本次 UI 状态。
 
-下列 13 个共享模块的浏览器测试使用 Karma + Chrome Headless。Kotlin 插件会下载指定版本的 Node、Yarn 与生产优化工具 Binaryen；三个受限 Ivy 下载仓库统一配置在 settings，无需依赖全局 Node。`kotlin-js-store` 下生成的 Yarn 锁文件应版本管理；变更依赖后按插件报告检查差异并使用相应 upgrade-lock 任务，不通过忽略或手改锁文件掩盖不一致。
+下列 14 个共享模块的浏览器测试使用 Karma + Chrome Headless。Kotlin 插件会下载指定版本的 Node、Yarn 与生产优化工具 Binaryen；三个受限 Ivy 下载仓库统一配置在 settings，无需依赖全局 Node。`kotlin-js-store` 下生成的 Yarn 锁文件应版本管理；变更依赖后按插件报告检查差异并使用相应 upgrade-lock 任务，不通过忽略或手改锁文件掩盖不一致。
 
 macOS 常见 Chrome 路径示例：
 
@@ -121,7 +131,7 @@ export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 宿主启动状态的 Node 单元测试使用 Node 内置测试库，不新增 npm 依赖；Node 需在 PATH 中可用：
 
 ```sh
-node --test apps/webApp/src/jsTest/bootstrap.test.cjs apps/terminalWebApp/src/jsTest/bootstrap.test.cjs
+node --test apps/webApp/src/jsTest/bootstrap.test.cjs apps/terminalWebApp/src/jsTest/bootstrap.test.cjs apps/workbenchWebApp/src/jsTest/bootstrap.test.cjs
 ```
 
 这些测试不会随 Gradle/Karma 自动执行。真实浏览器还应验证：限制 JS 下载时 Loading 保留；当前语言文案预读与正文首次有效绘制后隐藏，并只记录一次启动成功；中、英、日文切换不改 Navigator，`#app.lang` 跟随实际成功语言；阻断 `.cvr` 时可原地重试、保留旧文案；阻断应用 JS / Wasm 下载时显示失败并能刷新恢复。Compose 必须挂载到独立 `#app`。ready 仍不是图片/字体等全部异步资源下载完成的承诺。详细人工步骤见 [跨平台人工验收指南](manual-acceptance.md)。
@@ -147,17 +157,19 @@ xcodebuild -version
   :foundation:core:security:checkKotlinAbi :foundation:presentation:appframe:checkKotlinAbi \
   :foundation:presentation:designsystem:checkKotlinAbi \
   :products:showcase:linkDebugFrameworkIosSimulatorArm64 \
-  :products:terminal:app:linkDebugFrameworkIosSimulatorArm64
+  :products:terminal:app:linkDebugFrameworkIosSimulatorArm64 \
+  :products:workbench:app:linkDebugFrameworkIosSimulatorArm64
 ```
 
-两个 SwiftUI 宿主需要分别构建。
+三个 SwiftUI 宿主需要分别构建。
 
 ```sh
 xcodebuild -project apps/iosApp/KrossForge.xcodeproj -scheme KrossForge -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
 xcodebuild -project apps/terminalIosApp/KrossForgeTerminal.xcodeproj -scheme KrossForgeTerminal -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project apps/workbenchIosApp/KrossForgeWorkbench.xcodeproj -scheme KrossForgeWorkbench -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
 ```
 
-两个宿主分别调用 `:products:showcase:embedAndSignAppleFrameworkForXcode` 和 `:products:terminal:app:embedAndSignAppleFrameworkForXcode`，链接 `KrossForgeShared` 和 `KrossForgeTerminalShared`。不要把该环境驱动任务当作普通独立 framework 命令。确保 Xcode 进程也能找到 JDK 21，GUI 启动不保证继承终端环境。
+三个宿主分别调用 Showcase、Terminal 和 Workbench 组合根的 `embedAndSignAppleFrameworkForXcode`，链接 `KrossForgeShared`、`KrossForgeTerminalShared` 和 `KrossForgeWorkbenchShared`。不要把该环境驱动任务当作普通独立 framework 命令。确保 Xcode 进程也能找到 JDK 21，GUI 启动不保证继承终端环境。
 
 也可以在 Xcode 打开工程，选择已安装的 Apple Silicon iOS 模拟器并运行。上面的 `build` 命令不自动启动应用，也不运行 UI 测试；当前 scheme 没有配置 XCTest 测试项。`CODE_SIGNING_ALLOWED=NO` 仅用于这里的模拟器构建检查。验证 Keychain 时去掉该参数，使用 Xcode 默认模拟器签名，核对签名标识及界面上的凭据状态。用只接受测试值的本地端点分别验证重启后成功和清除后拒绝，避免将会话内存误判为持久凭据。
 
@@ -165,7 +177,7 @@ xcodebuild -project apps/terminalIosApp/KrossForgeTerminal.xcodeproj -scheme Kro
 
 ### 真机签名（仅本机）
 
-分别在 `apps/iosApp/Signing.local.xcconfig` 和 `apps/terminalIosApp/Signing.local.xcconfig` 中填入自己的开发团队 ID（将 `YOUR_TEAM_ID` 替换为实际值）：
+分别在 `apps/iosApp/Signing.local.xcconfig`、`apps/terminalIosApp/Signing.local.xcconfig` 和 `apps/workbenchIosApp/Signing.local.xcconfig` 中填入自己的开发团队 ID（将 `YOUR_TEAM_ID` 替换为实际值）：
 
 ```xcconfig
 DEVELOPMENT_TEAM[sdk=iphoneos*] = YOUR_TEAM_ID
@@ -204,7 +216,7 @@ Debug 和 Release 的 Xcode 目标都使用共享 `Signing.xcconfig`，它可选
 
 | 命令 | 作用 |
 |---|---|
-| `./gradlew checkLocalizedStrings` | 检查两个产品各自的英、中、日文案键、占位符编号、类型和出现次数 |
+| `./gradlew checkLocalizedStrings` | 检查三个产品各自的英、中、日文案键、占位符编号、类型和出现次数 |
 | `./gradlew checkArchitecture` | 依赖方向、受限制品、Wasm 隔离等规则，规则表见[模块边界](../architecture/module-boundaries.md#规则与检查的对应) |
 | `./gradlew ktlintCheck` / `ktlintFormat` | 检查或自动改写格式。`ktlintFormat` 会修改源码，运行后必须查看 `git diff` |
 | `./gradlew detekt` | 静态分析，新增发现应修复 |
@@ -228,11 +240,11 @@ GitHub Actions 运行的是同样的 Gradle 任务（作业与超时见[持续�
 | CI 作业 | 本机对应 |
 |---|---|
 | `quality` | 本节的 `qualityCheck` 与隔离 ABI 回归 |
-| `jvm` | 第 3 节全部 13 个共享模块的 `jvmTest` 与 Terminal 数据库迁移验证 |
-| `android` | Showcase 与 Terminal 的 `assembleDebug`、`assembleDebugAndroidTest` 及全部共享模块 `testAndroidHostTest`；CI 不启动模拟器 |
-| `web` | 第 5 节的 `wasmJsBrowserTest`、两套产品分发与双端 `bootstrap.test.cjs` Node 测试 |
-| `apple` | 第 6 节的 `iosSimulatorArm64Test`、5 个 Foundation 模块 `checkKotlinAbi`、双产品 framework 链接与 Swift 宿主构建 |
-| `desktop` | Showcase 与 Terminal 桌面编译及共享 JVM 测试；安装包由手动的 `package.yml` 按 `product` 参数生成 |
+| `jvm` | 第 3 节全部 14 个共享模块的 `jvmTest` 与 Terminal、Workbench 数据库迁移验证 |
+| `android` | 三个产品的 `assembleDebug`、`assembleDebugAndroidTest` 及全部共享模块 `testAndroidHostTest`；CI 不启动模拟器 |
+| `web` | 第 5 节的 `wasmJsBrowserTest`、三套产品分发与各宿主的 `bootstrap.test.cjs` Node 测试 |
+| `apple` | 第 6 节的 `iosSimulatorArm64Test`、5 个 Foundation 模块 `checkKotlinAbi`、三个产品的 framework 链接与 Swift 宿主构建 |
+| `desktop` | 三个产品的桌面编译及共享 JVM 测试；安装包由手动的 `package.yml` 按 `product` 参数生成 |
 
 ### 浏览器测试使用的 Chrome
 

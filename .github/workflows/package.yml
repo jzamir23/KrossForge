@@ -14,6 +14,7 @@ on:
           - all
           - showcase
           - terminal
+          - workbench
 
 permissions:
   contents: read
@@ -64,6 +65,20 @@ jobs:
             apps/terminalDesktopApp/build/compose/binaries/main/dmg/*.dmg
           if-no-files-found: error
           retention-days: 14
+      - name: 打包 Workbench（当前系统格式）
+        if: ${{ inputs.product == 'all' || inputs.product == 'workbench' }}
+        run: ./gradlew :apps:workbenchDesktopApp:packageDistributionForCurrentOS --console=plain
+      - name: 上传 Workbench 安装包
+        if: ${{ inputs.product == 'all' || inputs.product == 'workbench' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: krossforge-workbench-desktop-${{ matrix.os }}
+          path: |
+            apps/workbenchDesktopApp/build/compose/binaries/main/deb/*.deb
+            apps/workbenchDesktopApp/build/compose/binaries/main/msi/*.msi
+            apps/workbenchDesktopApp/build/compose/binaries/main/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 14
 
   web:
     name: Web 生产分发
@@ -94,5 +109,16 @@ jobs:
         with:
           name: krossforge-terminal-web
           path: apps/terminalWebApp/build/dist/wasmJs/productionExecutable
+          if-no-files-found: error
+          retention-days: 14
+      - name: 构建 Workbench 生产分发
+        if: ${{ inputs.product == 'all' || inputs.product == 'workbench' }}
+        run: ./gradlew :apps:workbenchWebApp:wasmJsBrowserDistribution --console=plain
+      - name: 上传 Workbench 分发目录
+        if: ${{ inputs.product == 'all' || inputs.product == 'workbench' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: krossforge-workbench-web
+          path: apps/workbenchWebApp/build/dist/wasmJs/productionExecutable
           if-no-files-found: error
           retention-days: 14
