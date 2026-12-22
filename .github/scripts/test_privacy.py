@@ -4,6 +4,7 @@ import hashlib
 import os
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -233,6 +234,95 @@ class PrivacyTest(unittest.TestCase):
             for kind, prefix in (("identity", ""), ("commit-1", "author "), ("tag", "tagger ")):
                 self.assertTrue(list(metadata_findings(kind, prefix + person)))
         self.assertTrue(list(metadata_findings("message", "Co-authored-by: Test <a@example.org>")))
+
+
+class PushPrivacyTest(unittest.TestCase):
+    """在隔离仓库中用真实 Git 对象和 Gitleaks 检查两种历史范围。"""
+
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                        GIT_AUTHOR_NAME="Test", GIT_COMMITTER_NAME="Test",
+                        GIT_AUTHOR_EMAIL="test@users.noreply.github.com",
+                        GIT_COMMITTER_EMAIL="test@users.noreply.github.com")
+        self.git("init", "--quiet", "--template=")
+        manifest = self.root / ".github/scripts/binary-sha256.json"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text("{}")
+        self.git("add", ".")
+        self.tree = self.git("write-tree")
+        self.clean = self.git("commit-tree", self.tree, "-m", "基线")
+        self.git("update-ref", "HEAD", self.clean)
+        self.zero = "0" * len(self.clean)
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root, env=self.env, text=True).strip()
+
+    def update(self, oid, remote="refs/heads/main", local="HEAD"):
+        return f"{local} {oid} {remote} {self.zero}\n"
+
+    def verify(self, lines, expected=None):
+        script = Path(__file__).resolve().with_name("check_privacy.py")
+        mode = "--history" if lines is None else "--pre-push"
+        result = subprocess.run([sys.executable, "-B", str(script), mode], cwd=self.root, env=self.env,
+                                input=lines, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if expected is None:
+            self.assertEqual(result.returncode, 0, result.stdout)
+        else:
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertIn(expected, result.stdout)
+
+    def test_unrelated_checkpoint_and_index_only_affect_full_audit(self):
+        (self.root / "sample.bin").write_bytes(b"\0")
+        self.git("add", "sample.bin")
+        checkpoint = self.git("commit-tree", self.git("write-tree"), "-p", self.clean, "-m", "快照")
+        ref = "refs/t3/orchestration-v2/checkpoints/sample"
+        self.git("update-ref", ref, checkpoint)
+        self.verify(self.update(self.clean))
+        self.git("read-tree", self.clean)
+        self.verify(None, "未经审查的二进制")
+        self.verify(self.update(checkpoint, local=ref), "未经审查的二进制")
+        # 即使合并后文件已删除，第二个父提交也必须逐版本检查。
+        merge = self.git("commit-tree", self.tree, "-p", self.clean, "-p", checkpoint, "-m", "合并")
+        self.verify(self.update(self.clean) + self.update(merge, "refs/heads/other", merge), "未经审查的二进制")
+
+    def test_nested_tags_and_outgoing_names(self):
+        self.git("tag", "-a", "inner", "-m", "dev@" + "company.test")
+        self.git("-c", "advice.nestedTag=false", "tag", "-a", "outer", "inner", "-m", "外层")
+        self.verify(self.update(self.clean))
+        self.verify(self.update(self.git("rev-parse", "outer"), "refs/tags/outer"), "邮箱")
+        self.verify(self.update(self.clean, "refs/heads/dev@" + "company.test"), "邮箱")
+        self.verify(self.update(self.tree), "仅支持指向提交")
+
+    def test_empty_deletion_and_invalid_input(self):
+        deletion = f"(delete) {self.zero} refs/heads/old {self.clean}\n"
+        self.verify("")
+        self.verify(deletion)
+        self.verify(deletion + self.update(self.tree), "仅支持指向提交")
+        for line in ("bad\n", self.update("0"), self.update(self.zero), self.update("x" * len(self.clean))):
+            with self.subTest(line=line):
+                self.verify(line, "无效的推送对象")
+
+    def test_replacement_cannot_hide_outgoing_metadata(self):
+        original = self.git("commit-tree", self.tree, "-m", "dev@" + "company.test")
+        self.git("replace", original, self.clean)
+        self.verify(self.update(original, local=original), "邮箱")
+
+    def test_local_graft_cannot_hide_parent(self):
+        parent = self.git("commit-tree", self.tree, "-m", "dev@" + "company.test")
+        tip = self.git("commit-tree", self.tree, "-p", parent, "-m", "新提交")
+        grafts = self.root / ".git/info/grafts"
+        grafts.parent.mkdir(exist_ok=True)
+        grafts.write_text(tip + "\n")
+        self.verify(self.update(tip), "邮箱")
+
+    def test_shallow_repository_cannot_prove_complete_history(self):
+        (self.root / ".git/shallow").write_text(self.clean + "\n")
+        self.verify(self.update(self.clean), "需要完整历史")
+        self.verify(None, "需要完整历史")
 
 
 if __name__ == "__main__":
