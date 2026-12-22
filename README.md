@@ -6,7 +6,7 @@
 
 **V1.0.0 已完成 Phase 4 双产品工程验收**。Showcase 内置 [GitHub Explorer](docs/adr/0011-github-explorer-and-client-architecture.md)，[Terminal](docs/adr/0012-v10-terminal-product-and-api-stability.md) 独立提供设备与服务诊断。两个产品共用 Foundation，拥有各自的宿主、数据库与凭据槽位。
 
-**开发中 · Workbench（Phase 3 应用集成）**　面向开发者的 AI / LLM 接口工作台，首版聚焦流式响应、错误与耗时诊断、手动对比两次结果。参见[需求与验收标准](docs/architecture/v1.1-workbench-requirements.md)、[ADR 0013](docs/adr/0013-workbench-request-diagnostics.md)和[实施计划](docs/architecture/v1.1-workbench-plan.md)。共享模块已有单次 Ktor 请求、响应解析、诊断计时、指标对比、凭据隔离和请求历史。默认打开离线样例。服务页管理真实本地配置与凭据。选择“进入实测”后，显式发送或重试会向所选 HTTPS 服务提交输入，可能产生费用。可停止接收、复用会话原文、对比和清除历史。可用 `./gradlew :apps:workbenchDesktopApp:run` 试用。
+**开发中 · Workbench（Phase 4 跨平台验收）**　面向开发者的 AI / LLM 接口工作台，首版聚焦流式响应、错误与耗时诊断、手动对比两次结果。参见[需求与验收标准](docs/architecture/v1.1-workbench-requirements.md)、[ADR 0013](docs/adr/0013-workbench-request-diagnostics.md)、[实施计划](docs/architecture/v1.1-workbench-plan.md)和[验收记录](docs/platform-support/v1.1-workbench-validation.md)。共享模块已有单次 Ktor 请求、响应解析、诊断计时、指标对比、凭据隔离和请求历史。默认打开离线样例。服务页管理真实本地配置与凭据。选择“进入实测”后，显式发送或重试会向所选 HTTPS 服务提交输入，可能产生费用。可停止接收、复用会话原文、对比和清除历史。可用 `./gradlew :apps:workbenchDesktopApp:run` 试用。
 
 ## KrossForge Terminal
 
