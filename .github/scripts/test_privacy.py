@@ -50,6 +50,25 @@ class PrivacyTest(unittest.TestCase):
             other = path.replace("1.db", "2.db")
             self.assertIn("本机文件", check(other, sample, {other: digest}))
 
+    def test_workbench_font_requires_exact_path_header_and_hash(self):
+        path = "apps/workbenchWebApp/src/wasmJsMain/resources/fonts/NotoSansSC-Regular.woff2"
+        # 仅模拟 WOFF2 文件头和负载，生产文件另按人工审查的 SHA-256 核对。
+        sample = b"wOF2\x00\x01\x00\x00" + (52).to_bytes(4, "big") + b"\x00\x01" + bytes(34) + b"data"
+        digest = hashlib.sha256(sample).hexdigest()
+        allowed = {path: digest}
+        self.assertEqual(list(check(path, sample, allowed)), [])
+        self.assertEqual(list(check(path, sample, {})), ["未经审查的二进制"])
+        self.assertIn("二进制指纹变化", check(path, sample[:-1] + b"x", allowed))
+        for other in (path.replace("workbenchWebApp", "webApp"), path.replace("SC-", "JP-")):
+            with self.subTest(other=other):
+                self.assertIn("未经审查的二进制", check(other, sample, {other: digest}))
+        header_only = sample[:8] + (48).to_bytes(4, "big") + sample[12:48]
+        for invalid in (b"not a font", b"wOFF" + sample[4:], b"wOF2OTTO" + sample[8:],
+                        header_only, sample[:28], sample + b"x"):
+            with self.subTest(size=len(invalid)):
+                self.assertEqual(list(check(path, invalid, {path: hashlib.sha256(invalid).hexdigest()})),
+                                 ["字体格式错误"])
+
     def test_test_data_exception_is_narrow(self):
         path = "products/terminal/domain/src/commonTest/kotlin/EndpointTest.kt"
         self.assertFalse(list(findings("10." + "1.2.3", path)))

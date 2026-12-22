@@ -11,6 +11,10 @@
 
 [Wrapper 配置](gradle/wrapper/gradle-wrapper.properties) 指定下载 Gradle 9.5.0，并单独校验发行包。此源代码快照未包含完整 Gradle 发行包。参见 [NOTICE](NOTICE)。
 
+## Workbench Web 字体
+
+Workbench Web 随包提供 [Noto Sans SC Regular 2.004](apps/workbenchWebApp/src/wasmJsMain/resources/fonts/NotoSansSC-Regular.woff2)，原样取自 [Google Fonts 的 WOFF2 文件](https://fonts.gstatic.com/s/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaG9_FnYlNbPzT3HI.woff2)。字体的版权声明及 SIL Open Font License 1.1 [许可原文](apps/workbenchWebApp/src/wasmJsMain/resources/fonts/NotoSansSC-OFL.txt)来自 [Google Fonts 源码仓库](https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanssc/OFL.txt)。分发时保留 `fonts/` 下的字体和许可文件。
+
 ## 构建时解析的依赖
 
 [版本目录](gradle/libs.versions.toml) 声明库和 Gradle 插件，[Wasm 锁文件](kotlin-js-store/wasm/yarn.lock) 固定 JavaScript 工具依赖。版本声明与锁文件不授予第三方软件的使用权。请以实际解析版本的许可和通知为准。

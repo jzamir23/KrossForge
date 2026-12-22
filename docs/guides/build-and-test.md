@@ -119,6 +119,8 @@ Host tests 与 `connectedDebugAndroidTest` 是不同层次，不互相替代。�
 
 前三条分别启动开发服务器，验证完一套后停止再运行下一套。第四条生成三个可部署的浏览器分发。根据任务输出定位产物，在静态 HTTP 服务中验证，不把直接打开本地文件作为部署验收。检查浏览器 WasmGC 支持、控制台错误、加载、窗口变化及交互；浏览器刷新不承诺恢复本次 UI 状态。
 
+Workbench Web 分发应包含 `fonts/NotoSansSC-Regular.woff2` 和 `fonts/NotoSansSC-OFL.txt`。用空缓存加载页面，只放行同源请求，检查首屏、语言切换和样例回放时的实际画布，确认中日英文字可读、英文界面下的中文样例也正常显示。检查网络记录，三语内置样例不应请求外部字体。另模拟字体 404、截断和超时，核对启动失败提示、原地重试与首次成功日志。用户输入中的生僻字或 Emoji 可能超出字体覆盖范围，需要单独观察缺字和外部字体请求。
+
 下列 14 个共享模块的浏览器测试使用 Karma + Chrome Headless。Kotlin 插件会下载指定版本的 Node、Yarn 与生产优化工具 Binaryen；三个受限 Ivy 下载仓库统一配置在 settings，无需依赖全局 Node。`kotlin-js-store` 下生成的 Yarn 锁文件应版本管理；变更依赖后按插件报告检查差异并使用相应 upgrade-lock 任务，不通过忽略或手改锁文件掩盖不一致。
 
 macOS 常见 Chrome 路径示例：
@@ -134,7 +136,7 @@ export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 node --test apps/webApp/src/jsTest/bootstrap.test.cjs apps/terminalWebApp/src/jsTest/bootstrap.test.cjs apps/workbenchWebApp/src/jsTest/bootstrap.test.cjs
 ```
 
-这些测试不会随 Gradle/Karma 自动执行。真实浏览器还应验证：限制 JS 下载时 Loading 保留；当前语言文案预读与正文首次有效绘制后隐藏，并只记录一次启动成功；中、英、日文切换不改 Navigator，`#app.lang` 跟随实际成功语言；阻断 `.cvr` 时可原地重试、保留旧文案；阻断应用 JS / Wasm 下载时显示失败并能刷新恢复。Compose 必须挂载到独立 `#app`。ready 仍不是图片/字体等全部异步资源下载完成的承诺。详细人工步骤见 [跨平台人工验收指南](manual-acceptance.md)。
+这些测试不会随 Gradle/Karma 自动执行。真实浏览器还应验证：限制 JS 下载时 Loading 保留；当前语言文案预读与正文首次有效绘制后隐藏，并只记录一次启动成功；中、英、日文切换不改 Navigator，`#app.lang` 跟随实际成功语言；阻断 `.cvr` 时可原地重试、保留旧文案；阻断应用 JS / Wasm 下载时显示失败并能刷新恢复。Compose 必须挂载到独立 `#app`。Workbench Web 在注册内置字体后才加载文案并绘制正文。Ready 仍不保证图片和其他回退字体均已加载。详细人工步骤见 [跨平台人工验收指南](manual-acceptance.md)。
 
 其他 OS 将 `CHROME_BIN` 设置为实际 Chrome 可执行文件路径。共享 Wasm 测试不是 Web 宿主端到端测试，不能替代页面运行验证。检查连续 resize 时，不应只等待分类文字变化：同一分类内尺寸也会变化，且 Compose Web 的语义坐标可能晚于 Canvas 绘制批量更新；应等待实际布局坐标稳定，再检查比例和边界。DPR 验证与系统 fontScale 验证是不同维度。
 

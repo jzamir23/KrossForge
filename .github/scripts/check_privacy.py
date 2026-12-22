@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 MANIFEST = ".github/scripts/binary-sha256.json"
+WORKBENCH_FONT = "apps/workbenchWebApp/src/wasmJsMain/resources/fonts/NotoSansSC-Regular.woff2"
 BLOCKED = re.compile(
     r"(?i)(?:^|/)(?:\.env(?:\..*)?|local\.properties|signing\.local\.xcconfig|"
     r"key\.properties|google-services\.json|GoogleService-Info\.plist|id_(?:rsa|ed25519|ecdsa|dsa)(?:[_-][^/]+)?|"
@@ -187,6 +188,16 @@ def check(path, data, allowed):
     ) and path in allowed and data.startswith(b"SQLite format 3\0")):
         yield "本机文件"
     yield from findings(path)
+    if path == WORKBENCH_FONT:
+        # 仅接收已审查的 TrueType WOFF2，核对文件头、声明长度及清单指纹。
+        if (len(data) <= 48 or not data.startswith(b"wOF2\x00\x01\x00\x00")
+                or int.from_bytes(data[8:12], "big") != len(data)):
+            yield "字体格式错误"
+        elif path not in allowed:
+            yield "未经审查的二进制"
+        elif hashlib.sha256(data).hexdigest() != allowed[path]:
+            yield "二进制指纹变化"
+        return
     if path in allowed and b"\0" in data and path.endswith((".png", ".ico", ".icns", ".webp", ".jar", ".db")):
         if hashlib.sha256(data).hexdigest() != allowed[path]:
             yield "二进制指纹变化"
