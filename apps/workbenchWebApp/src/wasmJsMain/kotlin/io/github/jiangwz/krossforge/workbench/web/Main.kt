@@ -13,6 +13,7 @@ import io.github.jiangwz.krossforge.workbench.app.WorkbenchApp
 fun main() {
     val startup = AppStartupSession(createPlatformAppLogger(), "KrossForge Workbench", "Workbench", ::notifyHostReady)
     ComposeViewport(viewportContainerId = "app") {
+        if (!rememberWorkbenchFontReady()) return@ComposeViewport
         WorkbenchApp(
             platformName = "Web",
             bindExit = ::onPageExit,

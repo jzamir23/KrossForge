@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 MANIFEST = ".github/scripts/binary-sha256.json"
+WORKBENCH_FONT = "apps/workbenchWebApp/src/wasmJsMain/resources/fonts/NotoSansSC-Regular.woff2"
 BLOCKED = re.compile(
     r"(?i)(?:^|/)(?:\.env(?:\..*)?|local\.properties|signing\.local\.xcconfig|"
     r"key\.properties|google-services\.json|GoogleService-Info\.plist|id_(?:rsa|ed25519|ecdsa|dsa)(?:[_-][^/]+)?|"
@@ -64,8 +65,9 @@ NETWORKS = [ipaddress.ip_network((n, bits)) for n, bits in (
 )]
 
 
-def git(*args):
-    return subprocess.check_output(["git", *args])
+def git(*args, stdin=None, env=None):
+    # 本地替换引用不应改变待发布对象的内容或祖先关系。
+    return subprocess.check_output(["git", "--no-replace-objects", *args], input=stdin, env=env)
 
 
 def has_device_alias(text):
@@ -186,6 +188,16 @@ def check(path, data, allowed):
     ) and path in allowed and data.startswith(b"SQLite format 3\0")):
         yield "本机文件"
     yield from findings(path)
+    if path == WORKBENCH_FONT:
+        # 仅接收已审查的 TrueType WOFF2，核对文件头、声明长度及清单指纹。
+        if (len(data) <= 48 or not data.startswith(b"wOF2\x00\x01\x00\x00")
+                or int.from_bytes(data[8:12], "big") != len(data)):
+            yield "字体格式错误"
+        elif path not in allowed:
+            yield "未经审查的二进制"
+        elif hashlib.sha256(data).hexdigest() != allowed[path]:
+            yield "二进制指纹变化"
+        return
     if path in allowed and b"\0" in data and path.endswith((".png", ".ico", ".icns", ".webp", ".jar", ".db")):
         if hashlib.sha256(data).hexdigest() != allowed[path]:
             yield "二进制指纹变化"
@@ -203,15 +215,23 @@ def check(path, data, allowed):
 def outgoing_refs(lines):
     # 同时检查远端分支名和显式推送的本地对象，后者可能没有任何本地分支引用。
     for line in lines:
-        local, oid, remote, _ = line.split()
-        if set(oid) == {"0"}:
-            continue
-        if not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", oid):
+        fields = line.rstrip("\n").split(" ")
+        if len(fields) != 4 or not all(fields):
             raise SystemExit("无效的推送对象")
-        yield local + " " + remote, oid
+        local, oid, remote, old = fields
+        if (len(oid) not in (40, 64) or len(old) != len(oid)
+                or not re.fullmatch(r"[a-f0-9]+", oid + old)
+                or (local == "(delete)") != (oid == "0" * len(oid))):
+            raise SystemExit("无效的推送对象")
+        if local != "(delete)":
+            yield local + " " + remote, oid
 
 
-def scan(history, message, identity, updates=()):
+def scan(history, message, identity, updates=None):
+    # 无更新或仅删除引用时没有对象要发布，不能回退到暂存区或全库检查。
+    if updates is not None and not updates:
+        print("没有待推送的对象")
+        return
     if not shutil.which("gitleaks"):
         raise SystemExit("未找到 Gitleaks，请按 CONTRIBUTING.md 安装并加入 PATH")
     # 从索引读取清单与文件，避免未暂存修改掩盖实际提交内容。
@@ -247,32 +267,42 @@ def scan(history, message, identity, updates=()):
                 (dest / ("blob" + Path(path).suffix)).write_bytes(data)
                 (dest / "filename").write_bytes(raw)
 
-        if not message or history:
+        if updates is None and (not message or history):
             inspect(git("ls-files", "--stage", "-z"), json.loads(git("show", ":" + MANIFEST)))
         if identity:
             record("identity", git("var", "GIT_AUTHOR_IDENT") + git("var", "GIT_COMMITTER_IDENT"))
         if message:
             record("message", Path(message).read_bytes())
-        if history:
+        if history or updates:
             if git("rev-parse", "--is-shallow-repository").strip() != b"false":
                 raise SystemExit("隐私检查需要完整历史")
-            extra = []
-            for i, (names, oid) in enumerate(updates):
-                record("outgoing-" + str(i), names.encode())
-                extra.append(oid)
-            record("refs", git("for-each-ref", "--format=%(refname)"))
-            tags = {row.split()[1].decode() for row in git(
-                "for-each-ref", "--format=%(objecttype) %(objectname)"
-            ).splitlines() if row.startswith(b"tag ")}
-            for i, oid in enumerate(sorted(tags.union(extra))):
+            if history:
+                record("refs", git("for-each-ref", "--format=%(refname)"))
+                roots = {row.split()[1].decode() for row in git(
+                    "for-each-ref", "--format=%(objecttype) %(objectname)"
+                ).splitlines() if row.startswith(b"tag ")}
+            else:
+                roots = set()
+                for i, (names, oid) in enumerate(updates):
+                    record("outgoing-" + str(i), names.encode())
+                    roots.add(oid)
+            for i, oid in enumerate(sorted(roots)):
                 while git("cat-file", "-t", oid).strip() == b"tag":
                     raw = git("cat-file", "tag", oid)
                     record("tag-" + str(i) + "-" + oid, raw, "tag")
                     oid = raw.splitlines()[0].split()[1].decode()
                 if git("cat-file", "-t", oid).strip() != b"commit":
                     raise SystemExit("仅支持指向提交的推送或标签")
+            # 旧式 info/grafts 也能改写父链。只对遍历进程指定隔离目录中的空路径。
+            traversal = dict(os.environ, GIT_GRAFT_FILE=str(root / "no-grafts"))
+            if history:
+                commits = git("rev-list", "--all", "HEAD", env=traversal)
+            else:
+                # 从钩子给出的对象遍历全部父提交，不按远端旧值截断历史。
+                tips = "".join(oid + "\n" for oid in sorted(roots)).encode()
+                commits = git("rev-list", "--stdin", stdin=tips, env=traversal)
             manifests = {}
-            for i, raw_oid in enumerate(git("rev-list", "--all", "HEAD", *extra).splitlines()):
+            for i, raw_oid in enumerate(commits.splitlines()):
                 oid = raw_oid.decode()
                 entries = git("ls-tree", "-r", "-z", oid)
                 # 新图标通过审核后，旧文件仍应与对应提交的清单比对。
@@ -302,9 +332,10 @@ def scan(history, message, identity, updates=()):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--history", action="store_true")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--history", action="store_true")
+    scope.add_argument("--pre-push", action="store_true")
     parser.add_argument("--identity", action="store_true")
     parser.add_argument("--message")
-    parser.add_argument("--pre-push", action="store_true")
     args = parser.parse_args()
-    scan(args.history or args.pre_push, args.message, args.identity, outgoing_refs(sys.stdin) if args.pre_push else ())
+    scan(args.history, args.message, args.identity, tuple(outgoing_refs(sys.stdin)) if args.pre_push else None)
