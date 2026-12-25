@@ -6,7 +6,7 @@ V1.0.0 已完成 Phase 4 工程验收。各平台的证据来自不同阶段的�
 - “已有证据”只记录实际运行过的结论和记录位置，不代表该平台的所有版本都可用。**没有证据的格子写“未验证”，不写“预计可用”。**
 - [GitHub Actions](v1.0-validation.md#github-actions) 在 `c82d956` 上的三层工作流均通过，生成 8 份双产品归档。云端运行覆盖无凭据构建、单测与打包。实机安装、GUI 交互、签名与凭据服务验证见下文。
 
-[Workbench Phase 4](v1.1-workbench-validation.md) 单独验收。iPhone 6s（iOS 15.8.8）已通过独立测试宿主的进程内辅助功能验证离线样例交互，未验证真实手势。Chrome 159 在外部字体服务不可用时，Web 生产包的中文可能显示为方框，包括英文界面中的中文样例。
+[Workbench Phase 4](v1.1-workbench-validation.md) 单独验收。iPhone 6s（iOS 15.8.8）已通过独立测试宿主的进程内辅助功能验证离线样例交互，未验证真实手势。`9155c91` 已为 Workbench Web 内置离线中文字体 `NotoSansSC-Regular.woff2`，Chrome 159 与 Safari 27.2 生产包在阻断外网时均可正常绘制中英日界面与内置中文样例（任意动态输入中的罕见汉字或 Emoji 仍可能触发系统字体回退）。
 
 ## 1. 平台与本工程配置
 
@@ -72,7 +72,8 @@ Windows 早期在 SSH Session 0 检查凭据库曾返回 `ERROR_NO_SUCH_LOGON_SE
 - iOS 宿主链接时有一条既有告警：依赖中的 ICU 对象按 iOS Simulator 18.5 构建，而部署目标为 15.0。保留 15.0 不等于已验证低版本系统可运行。
 - 本工程只在 Apple Silicon 的模拟器上验证 iOS，没有配置 x86-64 模拟器目标。
 - Linux 的凭据库适配要求会话总线上有 Secret Service 且已有默认集合，不会自行创建集合；缺失时降级为仅会话内存。
-- Web 没有设备级凭据库，不承诺与移动端、桌面端等同的安全强度；可选 PAT 仅保存于当前页面会话内存（`SessionMemory`）。
+- Web 没有设备级凭据库，不承诺与移动端、桌面端等同的安全强度；可选 PAT 与服务会话密钥仅保存于当前页面会话内存（`SessionMemory`），刷新后清空。
+- Compose Multiplatform Web 1.12.2 在关闭 `Dialog` / `AlertDialog` 后，DOM 无障碍树（`#cmp_a11y_root`）会清空或停留在已关闭对话框节点，直至再次打开弹窗或刷新页面；不影响 Skia 画布渲染、键鼠点击、路由与数据持久化，但影响 Web 屏幕阅读器无障碍访问。
 
 ## 6. 升级时的复核清单
 
