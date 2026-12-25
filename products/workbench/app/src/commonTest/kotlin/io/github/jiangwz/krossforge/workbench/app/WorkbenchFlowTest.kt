@@ -373,7 +373,7 @@ private fun provider(name: String, generation: Long = 1): Service = Service(
     name, "model-$name", CredentialState.Session, false,
 )
 
-private class ControlledStore : WorkbenchRepository {
+internal class ControlledStore : WorkbenchRepository {
     override val mode = StorageMode.MemoryOnly
     var services = listOf(provider("first"), provider("second"))
     val calls = mutableListOf<ChatRequest>()

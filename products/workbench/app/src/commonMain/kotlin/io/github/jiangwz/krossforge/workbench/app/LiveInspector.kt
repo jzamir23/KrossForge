@@ -191,47 +191,87 @@ private fun Service.ready() = credential != CredentialState.Pending && (!target.
 
 @Composable
 private fun SendBar(model: WorkbenchModel, state: WorkbenchState, openServices: () -> Unit) {
-    val focus = LocalFocusManager.current
     val draft = state.draft
     val active = state.run?.request.takeIf { state.running }
     val target = active?.target ?: draft.target
     val name = active?.model ?: draft.model
-    Box(Modifier.fillMaxWidth()) {
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // 窄长窗口上下排列。横屏或键盘压缩可用高度时保留单行，给正文留出滚动空间。
+        val stacked = maxWidth < 360.dp * fontScale && maxHeight > maxWidth
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                key(target) {
-                    Column(Modifier.weight(1f)) {
-                        Row(Modifier.horizontalScroll(rememberScrollState())) {
-                            if (target == null) Text(label(Res.string.wb_live_select)) else ServiceTarget(target.endpoint)
+            if (stacked) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (state.running) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+                            StopAction(model, state.stopping)
                         }
-                        Text(
-                            label(Res.string.wb_model) + " · " + name.ifBlank { "—" },
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        Text(label(Res.string.wb_live_billing), style = MaterialTheme.typography.bodySmall)
+                        SendInfo(target, name, Modifier.fillMaxWidth())
+                    } else {
+                        SendInfo(target, name, Modifier.fillMaxWidth())
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            IdleAction(model, state, openServices)
+                        }
                     }
                 }
-                when {
-                    state.running -> Button(onClick = model::stop, enabled = !state.stopping, modifier = Modifier.testTag("live-stop")) {
-                        Text(label(if (state.stopping) Res.string.wb_live_stopping else Res.string.wb_live_stop))
-                    }
-                    target == null -> Button(onClick = openServices) { Text(label(Res.string.wb_services)) }
-                    else -> Button(
-                        onClick = {
-                            focus.clearFocus()
-                            model.send()
-                        },
-                        enabled = !state.busy && state.canSendToTarget() && name.isNotBlank() && draft.user.isNotBlank(),
-                        modifier = Modifier.testTag("live-send"),
-                    ) { Text(label(Res.string.wb_live_send)) }
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // 停止固定在起始端，发送固定在末端；运行后原发送位置转为非操作信息区，避免连点误停。
+                    if (state.running) StopAction(model, state.stopping)
+                    SendInfo(target, name, Modifier.weight(1f))
+                    if (!state.running) IdleAction(model, state, openServices)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SendInfo(target: ChatTarget?, name: String, modifier: Modifier) {
+    key(target) {
+        Column(modifier) {
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                if (target == null) Text(label(Res.string.wb_live_select)) else ServiceTarget(target.endpoint)
+            }
+            Text(
+                label(Res.string.wb_model) + " · " + name.ifBlank { "—" },
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(label(Res.string.wb_live_billing), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun StopAction(model: WorkbenchModel, stopping: Boolean) {
+    Button(onClick = model::stop, enabled = !stopping, modifier = Modifier.testTag("live-stop")) {
+        Text(label(if (stopping) Res.string.wb_live_stopping else Res.string.wb_live_stop))
+    }
+}
+
+@Composable
+private fun IdleAction(model: WorkbenchModel, state: WorkbenchState, openServices: () -> Unit) {
+    val focus = LocalFocusManager.current
+    val draft = state.draft
+    if (draft.target == null) {
+        Button(onClick = openServices) { Text(label(Res.string.wb_services)) }
+    } else {
+        Button(
+            onClick = {
+                focus.clearFocus()
+                model.send()
+            },
+            enabled = !state.busy && state.canSendToTarget() && draft.model.isNotBlank() && draft.user.isNotBlank(),
+            modifier = Modifier.testTag("live-send"),
+        ) { Text(label(Res.string.wb_live_send)) }
     }
 }
 
