@@ -49,7 +49,7 @@
 
 1. **回归基线**。代码提交 `c82d956` 的三层 CI 均已通过。标签 `v1.0.0` 包含[验收记录](../platform-support/v1.0-validation.md)和 5 个 Foundation 模块的 ABI 基线。
    - 两个产品共用 Design System 的 `KrossForgeLazyListScrollbar` 和 `KrossForgeColumnScrollbar`。改动时同时检查列表、编辑页和窄屏滚动容器。
-   - Showcase 与 Terminal 已通过 Safari 27.2 复测，Workbench 尚待实测。三个 Web 宿主均在解包 Skiko 后处理 JS 到 Wasm 的尾调用。升级 Compose、Skiko 或压缩器时，按[Web 验收记录](../platform-support/v1.0-validation.md#web)复核压缩产物、首屏和输入后的实际画面。
+   - Showcase 与 Terminal 已通过 Safari 27.2 复测，Workbench 已完成 Safari 27.2 离线三语与纯本地校验（跨源 HTTPS 流式待验，详见下文第 4 条）。三个 Web 宿主均在解包 Skiko 后处理 JS 到 Wasm 的尾调用。升级 Compose、Skiko 或压缩器时，按[Web 验收记录](../platform-support/v1.0-validation.md#web)复核压缩产物、首屏和输入后的实际画面。
    - Android 默认网络观察器已改为按网络身份处理回调。Pixel API 37 修复版的前台断网、恢复、切网及离线冷启动均通过。GT6-CAR 的 Wi-Fi 断开与恢复来自修复前的实测。发布前如需同一构建的双设备证据，需补测车机。
    - macOS 打包应用已通过 GUI 操作、Keychain 跨进程恢复与清除、SQLite 完整性检查。
    - iPhone 开发描述文件有有效期，后续真机验证需核对签名状态。Windows MSI 已安装并通过 Session 1 验收，复测窗口时需核对启动器的子进程。Codex 云端 Debian 13 已完成 DEB 解包、Xvfb 交互和隔离密钥环验收。重连时使用当前会话「Set up SSH」提供的完整环境 ID 和主机指纹，保留 `%n` 以传递原始大小写。
@@ -66,5 +66,5 @@ V1.1 Workbench（AI / LLM 接口工作台）已通过设计评审和 Phase 0 传
    - 保存、改址、轮换和删除传入用户看到的旧 `ChatTarget`。新建时才省略旧目标。设备保存须显式选择，配置名、模型及地址只能包含非敏感内容。
    - 每次发送创建新的 UUID。复用输入先 `prepareReuse`，编辑后重新准备，确认时将该对象与对应确认传给 `send`。独立调用底层执行器会绕开数据层的历史校验。发送前主动停止显示 `NotSent.Stopped`。请求已执行但摘要保存失败时保留结果，不重发。遇到 `Unconfirmed` 提示保存结果未确认，刷新后核对，不能直接重放操作。
    - 清空后释放页面上的固定项和派生草稿。关闭、删除和清空都不能将正文写入恢复状态。跨端验收需验证生命周期、路由、日志和敏感输入清理。详见[实施记录](../architecture/v1.1-workbench-plan.md)。
-4. Phase 3 已合并。Phase 4 的 Windows 双进程测试修复已随 [PR #3](https://github.com/jzamir23/KrossForge/pull/3) 合并至 `36bf9cc`。[PR #4](https://github.com/jzamir23/KrossForge/pull/4) 修复离线样例历史返回时的回放位置，已合入 `c9e94d6`。候选 `5af75dd` 的 CI、Platforms、三产品 Package 都已通过，12 份归档已核对。[PR #6](https://github.com/jzamir23/KrossForge/pull/6) 合入 `9155c91`，内置 Workbench Web 离线中文字体并支持失败重试，同时将 `pre-push` 收敛为待推送引用完整父链扫描。发送与停止热区分离修复消除连点误停与重复请求后，Chrome 159 与 Safari 27.2 生产包已完成离线三语、受控 HTTPS 流式与错误边界、跨服务/改址确认、双窗口并发清空及隐私哨兵验收（Compose Multiplatform Web 1.12.2 关闭 `Dialog` 后 `#cmp_a11y_root` 失同步已记入兼容性限制）。优先补原生移动端与桌面端的受控流式与后台取消验证、车机横屏、各原生端长文本与软键盘交互，见[验收记录](../platform-support/v1.1-workbench-validation.md)及[实施计划](../architecture/v1.1-workbench-plan.md)。真实服务 A/B 仍需单独确认目标和预算。
+4. Phase 3 已合并。Phase 4 的 Windows 双进程测试修复已随 [PR #3](https://github.com/jzamir23/KrossForge/pull/3) 合并至 `36bf9cc`。[PR #4](https://github.com/jzamir23/KrossForge/pull/4) 修复离线样例历史返回时的回放位置，已合入 `c9e94d6`。候选 `5af75dd` 的 CI、Platforms、三产品 Package 都已通过，12 份归档已核对。[PR #6](https://github.com/jzamir23/KrossForge/pull/6) 合入 `9155c91`，内置 Workbench Web 离线中文字体并支持失败重试，同时将 `pre-push` 收敛为待推送引用完整父链扫描。发送与停止热区分离修复消除连点误停与重复请求后，Chrome 159 生产包已完成离线三语、受控 HTTPS 流式与错误边界、跨服务/改址确认、双窗口并发清空及隐私哨兵验收；Safari 27.2 生产包已完成离线三语、导航与窄屏滚动回归及服务页/实测页纯本地校验（Compose Multiplatform Web 1.12.2 关闭 `Dialog` 后 `#cmp_a11y_root` 失同步已记入兼容性限制）。优先补齐 Safari 生产包外部默认信任跨源 HTTPS 流式，以及原生移动端与桌面端的受控流式与后台取消验证、车机横屏、各原生端长文本与软键盘交互，见[验收记录](../platform-support/v1.1-workbench-validation.md)及[实施计划](../architecture/v1.1-workbench-plan.md)。真实服务 A/B 仍需单独确认目标和预算。
 5. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。
