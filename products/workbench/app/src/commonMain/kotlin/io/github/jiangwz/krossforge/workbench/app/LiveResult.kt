@@ -49,7 +49,8 @@ internal fun LiveResult(
     edit: (() -> Unit)?,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val bodyHeight = (maxHeight * 0.55f).coerceIn(120.dp, 540.dp)
+        // 整页滚动时没有可供按比例分配的高度，限制输出视口，避免把操作栏推得过远。
+        val bodyHeight = if (constraints.hasBoundedHeight) (maxHeight * 0.55f).coerceIn(120.dp, 540.dp) else 120.dp
         LiveScroll {
             FlowRow(
                 Modifier.fillMaxWidth(),

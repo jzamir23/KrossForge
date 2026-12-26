@@ -13,10 +13,12 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import io.github.jiangwz.krossforge.presentation.appframe.AppLanguage
 import io.github.jiangwz.krossforge.presentation.appframe.LocalAppLanguage
 import io.github.jiangwz.krossforge.presentation.designsystem.KrossForgeTheme
+import io.github.jiangwz.krossforge.workbench.domain.ChatEvent
 import io.github.jiangwz.krossforge.workbench.domain.ChatResult
 import io.github.jiangwz.krossforge.workbench.domain.Outcome
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +56,116 @@ class SendBarRegressionTest {
         checkLayout(640, 250, 2f, PointerType.Touch)
         checkLayout(360, 310, 2f, PointerType.Touch)
         checkLayout(320, 228, 1.5f, PointerType.Touch)
+    }
+
+    @Test
+    fun keyboardHeightSharesScrollWithActions() = runOnEdt {
+        for (language in AppLanguage.entries) {
+            for (scale in listOf(1f, 2f)) {
+                val store = ControlledStore()
+                val harness = LiveHarness(store, 640, 68, scale, language)
+                try {
+                    harness.mount()
+                    harness.preparePrompt("合成测试输入")
+                    harness.reveal("live-user")
+                    harness.tapAt(harness.requireTag("live-user").boundsInRoot.center, PointerType.Touch)
+                    assertTrue(harness.requireTag("live-user").config[SemanticsProperties.Focused])
+                    val send = harness.checkScrollableBar("live-send")
+                    harness.tapAt(send.center, PointerType.Touch)
+                    assertTrue(harness.model.state.value.running)
+                    assertTrue(harness.hasTag("live-output"))
+                    repeat(2) { harness.tapAt(send.center, PointerType.Touch) }
+                    assertEquals(1, store.calls.size)
+                    assertEquals(0, store.stops)
+                    store.emit(ChatEvent.Text("合成输出".repeat(60)))
+                    harness.advanceOutput()
+                    harness.reveal("live-output")
+                    val stop = harness.checkScrollableBar("live-stop")
+                    assertTrue(stop.right < send.left)
+                    assertFalse(stop.expandToMinTouch(48f).overlaps(send.expandToMinTouch(48f)))
+                    harness.tapAt(stop.center, PointerType.Touch)
+                    assertEquals(1, store.stops)
+                    assertFalse(harness.model.state.value.running)
+                    harness.checkScrollableBar("live-send")
+                    harness.tapAt(stop.center, PointerType.Touch)
+                    assertEquals(1, store.calls.size)
+                } finally {
+                    harness.close()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun keyboardResizeKeepsFocusedFieldVisible() = runOnEdt {
+        val harness = LiveHarness(ControlledStore(), 900, 184, 1f, AppLanguage.Chinese)
+        try {
+            harness.mount()
+            harness.focusPrompt()
+            harness.resize(68)
+            val prompt = harness.requireTag("live-user")
+            assertTrue(prompt.config[SemanticsProperties.Focused])
+            assertTrue(prompt.boundsInRoot.height >= 40f, "切换滚动容器后丢失输入视口")
+            harness.resize(184)
+            assertInViewport(harness.requireTag("live-send").boundsInRoot, 900, 184, "live-send")
+        } finally {
+            harness.close()
+        }
+    }
+
+    @Test
+    fun wideResultKeepsBothPanesReachableAcrossKeyboardResize() = runOnEdt {
+        val store = ControlledStore()
+        val harness = LiveHarness(store, 1088, 184, 1f, AppLanguage.Chinese)
+        try {
+            harness.mount()
+            harness.preparePrompt("双列输入")
+            harness.tapAt(harness.requireTag("live-send").boundsInRoot.center, PointerType.Touch)
+            store.emit(ChatEvent.Text("双列长输出\n".repeat(80)))
+            store.complete()
+            harness.advanceOutput()
+            assertFalse(harness.model.state.value.running)
+            harness.focusPrompt()
+
+            harness.resize(68)
+            val prompt = harness.requireTag("live-user")
+            assertTrue(prompt.config[SemanticsProperties.Focused])
+            assertTrue(prompt.boundsInRoot.height >= 40f)
+            harness.reveal("live-output")
+            val output = harness.requireTag("live-output")
+            assertTrue(prompt.positionInRoot.x + prompt.size.width < output.positionInRoot.x)
+            assertTrue(output.size.height <= 120, "极短双列输出过高: ${output.size.height}")
+            assertTrue(output.config[SemanticsProperties.VerticalScrollAxisRange].maxValue() > 0f)
+            val send = harness.checkScrollableBar("live-send")
+
+            // 共享滚动期间切换到表单末尾，收起键盘后独立滚动区不能停留在旧焦点处。
+            harness.focusLastField()
+            harness.resize(184)
+            harness.assertContentVisible()
+            val limit = harness.requireTag("live-limit")
+            assertTrue(limit.config[SemanticsProperties.Focused])
+            assertEquals(limit.size.height.toFloat(), limit.boundsInRoot.height, "收起键盘后焦点字段被遮挡")
+            assertInViewport(harness.requireTag("live-send").boundsInRoot, 1088, 184, "live-send")
+
+            harness.resize(68)
+            val resend = harness.checkScrollableBar("live-send")
+            assertEquals(send, resend)
+            harness.tapAt(resend.center, PointerType.Touch)
+            assertTrue(harness.model.state.value.running)
+            store.emit(ChatEvent.Text("双列长输出\n".repeat(80)))
+            harness.advanceOutput()
+            harness.reveal("live-output")
+            val stop = harness.checkScrollableBar("live-stop")
+            assertTrue(stop.right < resend.left)
+            assertFalse(stop.expandToMinTouch(48f).overlaps(resend.expandToMinTouch(48f)))
+            harness.tapAt(resend.center, PointerType.Touch)
+            assertEquals(2, store.calls.size)
+            assertEquals(0, store.stops)
+            harness.tapAt(stop.center, PointerType.Touch)
+            assertEquals(1, store.stops)
+        } finally {
+            harness.close()
+        }
     }
 
     private fun checkLayout(width: Int, height: Int, fontScale: Float, pointerType: PointerType) = runOnEdt {
@@ -204,7 +316,7 @@ class SendBarRegressionTest {
     private class LiveHarness(
         store: ControlledStore,
         private val width: Int,
-        private val height: Int,
+        private var height: Int,
         private val fontScale: Float,
         private val language: AppLanguage,
     ) {
@@ -263,6 +375,42 @@ class SendBarRegressionTest {
             settle()
         }
 
+        fun focusPrompt() {
+            val pane = allNodes().first {
+                (it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.maxValue?.invoke() ?: 0f) > 0f
+            }
+            val distance = requireTag("live-user").positionInRoot.y - pane.positionInRoot.y
+            checkNotNull(pane.config[SemanticsActions.ScrollBy].action).invoke(0f, distance)
+            repeat(5) { settle() }
+            tapAt(requireTag("live-user").boundsInRoot.center, PointerType.Touch)
+            assertTrue(requireTag("live-user").config[SemanticsProperties.Focused])
+        }
+
+        fun focusLastField() {
+            // 从底栏逐屏回滚，按实际裁剪后的可见区域点击输入框。
+            val field = requireTag("live-limit")
+            val viewport = allNodes().first { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
+            val range = viewport.config[SemanticsProperties.VerticalScrollAxisRange]
+            while (field.boundsInRoot.height < 40f) {
+                val before = range.value()
+                scrollBy(-height / 2f)
+                assertTrue(range.value() < before, "无法回滚至末尾输入框")
+            }
+            tapAt(field.boundsInRoot.center, PointerType.Touch)
+            assertTrue(requireTag("live-limit").config[SemanticsProperties.Focused])
+        }
+
+        fun resize(newHeight: Int) {
+            height = newHeight
+            scene.constraints = Constraints(maxWidth = width, maxHeight = height)
+            repeat(5) { settle() }
+        }
+
+        fun advanceOutput() {
+            scheduler.advanceUntilIdle()
+            settle()
+        }
+
         fun settle() {
             repeat(8) {
                 scheduler.runCurrent()
@@ -272,8 +420,44 @@ class SendBarRegressionTest {
             scheduler.runCurrent()
         }
 
+        private fun scrollBy(distance: Float) {
+            val viewport = allNodes().first { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
+            assertEquals(height.toFloat(), viewport.boundsInRoot.height)
+            checkNotNull(viewport.config[SemanticsActions.ScrollBy].action).invoke(0f, distance)
+            repeat(5) { settle() }
+        }
+
+        fun reveal(tag: String) {
+            val node = requireTag(tag)
+            scrollBy(node.positionInRoot.y + (node.size.height - height) / 2f)
+            assertTrue(requireTag(tag).boundsInRoot.height >= 40f, "$tag 不可见 ($language fs=$fontScale)")
+        }
+
+        fun checkScrollableBar(tag: String): Rect {
+            // 大字体时整栏高于视口，逐项滚动检查目标、模型、计费提示及操作按钮。
+            val info = requireTag("live-info")
+            scrollBy(info.positionInRoot.y + info.size.height)
+            assertEquals(3, info.children.size)
+            if (fontScale == 1f) assertEquals(info.size.height.toFloat(), info.boundsInRoot.height)
+            for (line in info.children) {
+                scrollBy(line.positionInRoot.y + (line.size.height - height) / 2f)
+                assertTrue(line.size.height > 0)
+                assertEquals(line.size.height.toFloat(), line.boundsInRoot.height, "$tag 信息行被裁切")
+            }
+            reveal(tag)
+            val button = requireTag(tag)
+            assertEquals(button.size.height.toFloat(), button.boundsInRoot.height)
+            return button.boundsInRoot
+        }
+
         fun assertContentVisible() {
             val viewport = allNodes().first { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
+            // 常规窗口的外层没有滚动距离，同时检查真正的独立正文视口。
+            assertEquals(0f, viewport.config[SemanticsProperties.VerticalScrollAxisRange].maxValue())
+            val pane = allNodes().first {
+                it != viewport && it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null
+            }
+            assertTrue(pane.boundsInRoot.height >= 40f * fontScale, "独立正文区高度不足: ${pane.boundsInRoot}")
             // 至少容纳约两行缩放后的正文，避免短窗口只剩操作栏。
             val visible = viewport.boundsInRoot.height
             assertTrue(visible >= 40f * fontScale, "正文区高度不足: $visible ($language ${width}x$height fs=$fontScale)")
