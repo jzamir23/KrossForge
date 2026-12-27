@@ -8,7 +8,11 @@ V1.0.0 已完成 Phase 4 工程验收。各平台的证据来自不同阶段的�
 
 [Workbench Phase 4](v1.1-workbench-validation.md) 单独验收。iPhone 6s（iOS 15.8.8）已通过独立测试宿主的进程内辅助功能验证离线样例交互，未验证真实手势。`9155c91` 已为 Workbench Web 内置离线中文字体 `NotoSansSC-Regular.woff2`，Chrome 159 与 Safari 27.2 生产包在阻断外网时均可正常绘制中英日界面与内置中文样例（任意动态输入中的罕见汉字或 Emoji 仍可能触发系统字体回退）。
 
-Workbench 在 `2a72c5d` 上使用回环 HTTPS 服务与临时证书完成三端受控验收。iPhone 17 Pro 模拟器（iOS 26.4）验证首段实绘、旋转不断流、软键盘与长文本。Pixel_10_Pro 模拟器（Android 17，API 37）在默认配置下拒绝自签名证书，临时 `androidTest` 仅在测试进程内信任回环证书，验证首段语义与重建不断流。两端退后台均只取消一次，恢复不重发。macOS 26.7.3 打包应用（ad hoc 签名）在隔离用户目录验证实际窗口、最小化恢复不断流、五次停止与长输出。iOS 与 macOS 停止后正文均未出现迟到标记。三端设备凭据跨进程恢复与清除通过，已扫描的日志、存储与诊断副本均无合成哨兵命中。未覆盖真机受控流式、公共 CA 实网、真实模型服务 A/B、macOS 安装与公证或打包版双进程 W12。
+Workbench 在 `2a72c5d` 上使用回环 HTTPS 服务与临时证书完成三端受控验收。iPhone 17 Pro 模拟器（iOS 26.4）验证首段实绘、旋转不断流、软键盘与长文本。Pixel_10_Pro 模拟器（Android 17，API 37）在默认配置下拒绝自签名证书，临时 `androidTest` 仅在测试进程内信任回环证书，验证首段语义与重建不断流。两端退后台均只取消一次，恢复不重发。macOS 26.7.3 打包应用（ad hoc 签名）在隔离用户目录验证实际窗口、最小化恢复不断流、五次停止与长输出。iOS 与 macOS 停止后正文均未出现迟到标记。三端设备凭据跨进程恢复与清除通过，已扫描的日志、存储与诊断副本均无合成哨兵命中。
+
+在 `26cf01e` 上，Windows 11 x64 未签名 MSI 安装版已验证单实例流式、停止和 Credential Manager 跨进程恢复与清除。macOS arm64 打包版双实例已验证换钥互斥、新槽写入后中止恢复及历史删除与清空。未覆盖另外两个中断点、DMG 安装与公证。真机受控流式、公共 CA 实网及真实模型服务 A/B 仍待验。
+
+Debian 13 x86-64 以非特权解包 DEB、Xvfb 和隔离 Keyring 验证。基线存在 GC 后重新加载 libsecret 时阻塞的问题，修复候选在默认堆和主动 Full GC 下均通过受控流式及跨进程凭据复测。无 Secret Service 时选择设备保存会被阻断，自动回退用例未通过，显式选择会话可用。系统级安装、物理桌面和 Windows/Linux 安装版双实例仍待验。详见[桌面验收与构建复核](v1.1-workbench-validation.md#桌面验收与构建复核)。
 
 ## 1. 平台与本工程配置
 
@@ -72,8 +76,8 @@ Windows 早期在 SSH Session 0 检查凭据库曾返回 `ERROR_NO_SUCH_LOGON_SE
 
 - Web 生产包有 Webpack 体积提示，首次加载需下载应用与 Skiko 两个 Wasm。体积参考 [V0.3 验证记录](v0.3-validation.md)。
 - iOS 宿主链接时有一条既有告警：依赖中的 ICU 对象按 iOS Simulator 18.5 构建，而部署目标为 15.0。保留 15.0 不等于已验证低版本系统可运行。
-- 本工程只在 Apple Silicon 的模拟器上验证 iOS，没有配置 x86-64 模拟器目标。
-- Linux 的凭据库适配要求会话总线上有 Secret Service 且已有默认集合，不会自行创建集合；缺失时降级为仅会话内存。
+- iOS 模拟器验证仅覆盖 Apple Silicon，未配置 x86-64 模拟器目标。真机验证范围按产品单独记录。
+- Linux 的设备凭据存储要求会话总线上有 Secret Service 和已有的默认集合，应用不会自行创建集合。安全存储不可用时，Explorer 的可选 GitHub PAT 仅在会话内存中使用。Workbench 可显式选择仅本次会话。选择保存到设备后，若无法确认旧槽已清或新写入结果，Workbench 会阻断发送并提示恢复，详见 [ADR 0013](../adr/0013-workbench-request-diagnostics.md)。
 - Web 没有设备级凭据库，不承诺与移动端、桌面端等同的安全强度；可选 PAT 与服务会话密钥仅保存于当前页面会话内存（`SessionMemory`），刷新后清空。
 - Compose Multiplatform Web 1.12.2 在关闭 `Dialog` / `AlertDialog` 后，DOM 无障碍树（`#cmp_a11y_root`）会清空或停留在已关闭对话框节点，直至再次打开弹窗或刷新页面；不影响 Skia 画布渲染、键鼠点击、路由与数据持久化，但影响 Web 屏幕阅读器无障碍访问。
 - Workbench 在 Pixel 模拟器横屏展开 Gboard 后可用高度约 116 dp，曾将编辑区挤至 0 dp 并裁切计费提示。首版改用整页共享滚动，实际输入、滚至完整发送栏的截图与仪器回归 3/3 均在首版完成。二版（`df16222`）将无界输出面板上限设为 120 dp，键盘展开与收起时跟随焦点切换滚动容器，四端 92 项测试含宽屏双列回归。二版模拟器键盘、车机横屏与各平台实机键盘仍待验。
