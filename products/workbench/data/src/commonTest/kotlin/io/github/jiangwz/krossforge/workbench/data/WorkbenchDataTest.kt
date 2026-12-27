@@ -7,12 +7,15 @@ import io.github.jiangwz.krossforge.workbench.domain.NotSent
 import io.github.jiangwz.krossforge.workbench.domain.Outcome
 import io.github.jiangwz.krossforge.workbench.domain.ServiceConfig
 import io.github.jiangwz.krossforge.workbench.domain.StorageIssue
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -179,18 +182,29 @@ class WorkbenchDataTest {
     fun localRotationStopsAndJoinsBeforeChangingDeviceKey() = runTest {
         val started = CompletableDeferred<Unit>()
         val exited = CompletableDeferred<Unit>()
-        val client = fakeClient {
-            started.complete(Unit)
-            try {
-                awaitCancellation()
-            } finally {
-                exited.complete(Unit)
+        val client = HttpClient(MockEngine) {
+            chatPolicy()
+            engine {
+                // 让模拟请求与换钥共用测试调度器，避免取消后的 finally 在其他线程延迟执行。
+                dispatcher = StandardTestDispatcher(testScheduler)
+                addHandler {
+                    started.complete(Unit)
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        exited.complete(Unit)
+                    }
+                }
             }
         }
         val slot = FixtureSlot()
         WorkbenchData(TestLedger(), client) { slot }.use { repo ->
             val service = repo.save(sampleConfig, key = KeyUpdate.Replace("old", true))
             val run = async { repo.send(service.request()) {} }
+            slot.beforeClear = {
+                assertTrue(run.isCompleted, "清除设备密钥前应等待发送完成")
+                assertTrue(exited.isCompleted, "清除设备密钥前模拟请求应已退出")
+            }
             started.await()
             expectIssue(StorageIssue.Invalid) {
                 repo.save(ServiceConfig("", sampleConfig.endpoint, "model", true), service.target)
