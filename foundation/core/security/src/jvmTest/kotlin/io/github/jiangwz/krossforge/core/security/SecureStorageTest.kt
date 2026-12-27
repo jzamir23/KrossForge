@@ -3,9 +3,11 @@ package io.github.jiangwz.krossforge.core.security
 import com.sun.jna.Native
 import com.sun.jna.NativeLibrary
 import com.sun.jna.Platform
+import com.sun.jna.Pointer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import java.lang.ref.WeakReference
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -214,6 +216,29 @@ class SecureStorageTest {
         }
         assertNull(standardSecretBusPath(1000, standard, "org.example.OtherService", null))
         assertNull(standardSecretBusPath(1000, standard, null, "message"))
+    }
+
+    @Test
+    fun linuxNativeBindingsArePinnedForProcessLifetime() {
+        if (!Platform.isLinux()) return
+        // 测试自身不持有强引用。缺少可选原生库时无法验证句柄，不吞掉其他初始化错误。
+        val reference = try {
+            WeakReference(LinuxNativeBindings.get())
+        } catch (_: UnsatisfiedLinkError) {
+            return
+        }
+        repeat(8) { LinuxSecureStorage("fixture-service", "fixture-account") }
+        repeat(3) { System.gc() }
+        val first = checkNotNull(reference.get())
+        assertSame(first, LinuxNativeBindings.get())
+        assertSame(first.secretLibrary, Native.getNativeLibrary(first.secret))
+        assertSame(first.glibLibrary, Native.getNativeLibrary(first.glib))
+        assertSame(first.gioLibrary, Native.getNativeLibrary(first.dbus))
+        assertSame(first.gioLibrary, Native.getNativeLibrary(first.socketApi))
+        assertSame(first.gobjectLibrary, Native.getNativeLibrary(first.gobject))
+        assertSame(first.libcLibrary, Native.getNativeLibrary(first.libc))
+        assertTrue(Pointer.nativeValue(first.secretLibrary.getFunction("secret_service_get_sync")) != 0L)
+        assertTrue(Pointer.nativeValue(first.glibLibrary.getFunction("g_str_hash")) != 0L)
     }
 
     @Test

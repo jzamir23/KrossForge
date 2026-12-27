@@ -50,12 +50,40 @@ class SendBarRegressionTest {
     @Test
     fun compactPhoneTaps() = checkLayout(320, 640, 1f, PointerType.Touch)
 
-    // 预留宿主顶部栏或键盘后，操作栏仍需给可滚动正文留下空间。
+    // Debian 13 的大字号操作栏可高达 233 px，给独立正文区保留至少 40.dp × fontScale。
     @Test
     fun shortWindowsKeepContentReachable() {
-        checkLayout(640, 250, 2f, PointerType.Touch)
-        checkLayout(360, 310, 2f, PointerType.Touch)
-        checkLayout(320, 228, 1.5f, PointerType.Touch)
+        checkLayout(640, 360, 2f, PointerType.Touch)
+        checkLayout(360, 350, 2f, PointerType.Touch)
+        checkLayout(320, 260, 1.5f, PointerType.Touch)
+    }
+
+    // 保留原短窗口尺寸。字体行高决定底栏是否固定，两种布局都要能输入、发送和停止。
+    @Test
+    fun shortWindowsNearLayoutThresholdKeepActionsReachable() = runOnEdt {
+        val windows = listOf(Triple(640, 250, 2f), Triple(360, 310, 2f), Triple(320, 228, 1.5f))
+        for ((width, height, scale) in windows) {
+            for (language in AppLanguage.entries) {
+                val store = ControlledStore()
+                val harness = LiveHarness(store, width, height, scale, language)
+                try {
+                    harness.mount()
+                    harness.preparePrompt("合成测试输入")
+                    harness.focusPrompt()
+                    val send = harness.reachableAction("live-send")
+                    harness.tapAt(send.center, PointerType.Touch)
+                    assertTrue(harness.model.state.value.running)
+                    val stop = harness.reachableAction("live-stop")
+                    assertFalse(stop.expandToMinTouch(48f).overlaps(send.expandToMinTouch(48f)))
+                    harness.tapAt(stop.center, PointerType.Touch)
+                    assertEquals(1, store.calls.size)
+                    assertEquals(1, store.stops)
+                    assertFalse(harness.model.state.value.running)
+                } finally {
+                    harness.close()
+                }
+            }
+        }
     }
 
     @Test
@@ -433,6 +461,15 @@ class SendBarRegressionTest {
             assertTrue(requireTag(tag).boundsInRoot.height >= 40f, "$tag 不可见 ($language fs=$fontScale)")
         }
 
+        fun reachableAction(tag: String): Rect {
+            val viewport = allNodes().first { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
+            if (viewport.config[SemanticsProperties.VerticalScrollAxisRange].maxValue() > 0f) return checkScrollableBar(tag)
+            assertContentVisible()
+            val button = requireTag(tag)
+            assertEquals(button.size.height.toFloat(), button.boundsInRoot.height)
+            return button.boundsInRoot
+        }
+
         fun checkScrollableBar(tag: String): Rect {
             // 大字体时整栏高于视口，逐项滚动检查目标、模型、计费提示及操作按钮。
             val info = requireTag("live-info")
@@ -442,7 +479,18 @@ class SendBarRegressionTest {
             for (line in info.children) {
                 scrollBy(line.positionInRoot.y + (line.size.height - height) / 2f)
                 assertTrue(line.size.height > 0)
-                assertEquals(line.size.height.toFloat(), line.boundsInRoot.height, "$tag 信息行被裁切")
+                val visible = line.boundsInRoot.height
+                if (line.size.height < height) {
+                    // 行高小于视口时必须完整露出且整体位于视口内。
+                    assertEquals(line.size.height.toFloat(), visible, "$tag 信息行被裁切")
+                    assertTrue(
+                        line.boundsInRoot.top >= 0f && line.boundsInRoot.bottom <= height.toFloat(),
+                        "$tag 信息行超出视口: ${line.boundsInRoot}",
+                    )
+                } else {
+                    // 行高不低于视口时，允许整数像素滚动造成 1 px 的取整误差。
+                    assertTrue(visible >= height - 1f, "$tag 信息行可见高度不足: $visible / $height")
+                }
             }
             reveal(tag)
             val button = requireTag(tag)

@@ -1,8 +1,5 @@
 package io.github.jiangwz.krossforge.core.security
 
-import com.sun.jna.Library
-import com.sun.jna.Native
-import com.sun.jna.Platform
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.PointerByReference
 import java.nio.file.Files
@@ -33,9 +30,8 @@ internal class LinuxSecretBus(
     private val socketApi: LinuxGioSocketApi,
     private val gobject: LinuxGObjectApi,
     private val glib: LinuxGlibApi,
+    private val libc: LinuxLibcApi,
 ) {
-    private val libc = Native.load(Platform.C_LIBRARY_NAME, LinuxLibcApi::class.java)
-
     fun requireStandardEndpoint(): Endpoint {
         val uid = libc.getuid()
         check(uid == libc.geteuid())
@@ -94,10 +90,4 @@ internal class LinuxSecretBus(
     }
 
     internal class Endpoint(val path: Path, val uid: Int)
-}
-
-private interface LinuxLibcApi : Library {
-    fun getuid(): Int
-    fun geteuid(): Int
-    fun getenv(name: String): Pointer?
 }

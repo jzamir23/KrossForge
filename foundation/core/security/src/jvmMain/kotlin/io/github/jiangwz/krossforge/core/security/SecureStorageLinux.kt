@@ -4,6 +4,7 @@ import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.NativeLibrary
 import com.sun.jna.NativeLong
+import com.sun.jna.Platform
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.NativeLongByReference
 import com.sun.jna.ptr.PointerByReference
@@ -12,12 +13,13 @@ internal class LinuxSecureStorage(
     private val serviceName: String,
     private val account: String,
 ) : SecureStorageBackend {
-    private val secret = Native.load("secret-1", LinuxSecretApi::class.java)
-    private val glib = Native.load("glib-2.0", LinuxGlibApi::class.java)
-    private val dbus = Native.load("gio-2.0", LinuxGioDbusApi::class.java)
-    private val socketApi = Native.load("gio-2.0", LinuxGioSocketApi::class.java)
-    private val gobject = Native.load("gobject-2.0", LinuxGObjectApi::class.java)
-    private val bus = LinuxSecretBus(dbus, socketApi, gobject, glib)
+    private val bindings = LinuxNativeBindings.get()
+    private val secret = bindings.secret
+    private val glib = bindings.glib
+    private val dbus = bindings.dbus
+    private val socketApi = bindings.socketApi
+    private val gobject = bindings.gobject
+    private val bus = LinuxSecretBus(dbus, socketApi, gobject, glib, bindings.libc)
 
     override fun read(): StoredSecret = withCollection { _, collection, attributes ->
         withItems(collection, attributes, SEARCH_ALL or SEARCH_UNLOCK or SEARCH_LOAD_SECRETS) { items ->
@@ -81,11 +83,10 @@ internal class LinuxSecureStorage(
         )
         try {
             check(checkNotNull(dbus.g_dbus_proxy_get_object_path(collection)) != SESSION_PATH)
-            val functions = NativeLibrary.getInstance("glib-2.0")
             val attributes = checkNotNull(
                 glib.g_hash_table_new(
-                    functions.getFunction("g_str_hash"),
-                    functions.getFunction("g_str_equal"),
+                    bindings.glibLibrary.getFunction("g_str_hash"),
+                    bindings.glibLibrary.getFunction("g_str_equal"),
                 ),
             )
             try {
@@ -147,7 +148,66 @@ internal class LinuxSecureStorage(
     }
 }
 
-private interface LinuxSecretApi : Library {
+/**
+ * 在进程内复用 Linux 原生绑定。JNA 以弱引用缓存原生库，短生命周期的后端被回收时，
+ * libsecret 可能被卸载，而 GLib 中注册的 GType 仍然存在。此时重新加载并注册同名类型
+ * 可能使下一次凭据操作永久阻塞。这里只保留库和接口，不共享连接、凭据或请求状态。
+ */
+internal class LinuxNativeBindings private constructor(
+    val secret: LinuxSecretApi,
+    val glib: LinuxGlibApi,
+    val dbus: LinuxGioDbusApi,
+    val socketApi: LinuxGioSocketApi,
+    val gobject: LinuxGObjectApi,
+    val libc: LinuxLibcApi,
+    val secretLibrary: NativeLibrary,
+    val glibLibrary: NativeLibrary,
+    val gioLibrary: NativeLibrary,
+    val gobjectLibrary: NativeLibrary,
+    val libcLibrary: NativeLibrary,
+) {
+    companion object {
+        private const val SECRET_LIBRARY = "secret-1"
+        private const val GLIB_LIBRARY = "glib-2.0"
+        private const val GIO_LIBRARY = "gio-2.0"
+        private const val GOBJECT_LIBRARY = "gobject-2.0"
+
+        @Volatile
+        private var cached: LinuxNativeBindings? = null
+
+        fun get(): LinuxNativeBindings = cached ?: load()
+
+        @Synchronized
+        private fun load(): LinuxNativeBindings {
+            cached?.let { return it }
+            // 任一装载抛 LinkageError 时不做任何缓存，失败不是永久状态。
+            val secret = Native.load(SECRET_LIBRARY, LinuxSecretApi::class.java)
+            val glib = Native.load(GLIB_LIBRARY, LinuxGlibApi::class.java)
+            val dbus = Native.load(GIO_LIBRARY, LinuxGioDbusApi::class.java)
+            val socketApi = Native.load(GIO_LIBRARY, LinuxGioSocketApi::class.java)
+            val gobject = Native.load(GOBJECT_LIBRARY, LinuxGObjectApi::class.java)
+            val libc = Native.load(Platform.C_LIBRARY_NAME, LinuxLibcApi::class.java)
+            val bindings = LinuxNativeBindings(
+                secret = secret,
+                glib = glib,
+                dbus = dbus,
+                socketApi = socketApi,
+                gobject = gobject,
+                libc = libc,
+                // 直接保留接口实际使用的句柄，避免再按库名查找。
+                secretLibrary = Native.getNativeLibrary(secret),
+                glibLibrary = Native.getNativeLibrary(glib),
+                gioLibrary = Native.getNativeLibrary(dbus),
+                gobjectLibrary = Native.getNativeLibrary(gobject),
+                libcLibrary = Native.getNativeLibrary(libc),
+            )
+            cached = bindings
+            return bindings
+        }
+    }
+}
+
+internal interface LinuxSecretApi : Library {
     fun secret_service_get_sync(flags: Int, cancel: Pointer?, error: PointerByReference): Pointer?
 
     fun secret_collection_for_alias_sync(
@@ -215,4 +275,10 @@ internal interface LinuxGioSocketApi : Library {
 internal interface LinuxGObjectApi : Library {
     fun g_object_unref(value: Pointer)
     fun g_type_check_instance_is_a(instance: Pointer, type: NativeLong): Int
+}
+
+internal interface LinuxLibcApi : Library {
+    fun getuid(): Int
+    fun geteuid(): Int
+    fun getenv(name: String): Pointer?
 }

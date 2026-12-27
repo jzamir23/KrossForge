@@ -55,6 +55,7 @@ internal class FixtureSlot : SecureStorage {
     var refuse = false
     var replace = false
     var writes = 0
+    var beforeClear: () -> Unit = {}
 
     override suspend fun read() = if (locked) StoredSecret.Unavailable else saved?.let { StoredSecret.Found(it) } ?: StoredSecret.Missing
     override suspend fun clear(): Boolean = error("禁止无条件清除")
@@ -67,6 +68,7 @@ internal class FixtureSlot : SecureStorage {
     override suspend fun clearIfCurrent(stored: StoredSecret.Found): SecretRemoval {
         if (replace) saved = "unrecognized"
         if (stored.value != saved) return SecretRemoval.Replaced
+        beforeClear()
         saved = null
         return SecretRemoval.Absent
     }
