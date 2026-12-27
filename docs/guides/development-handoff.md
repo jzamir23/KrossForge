@@ -70,6 +70,10 @@ V1.1 Workbench（AI / LLM 接口工作台）已通过设计评审和 Phase 0 传
 
    [PR #7](https://github.com/jzamir23/KrossForge/pull/7) 合入 `2a72c5d` 后，以该基线完成三端原生受控验收。iPhone 17 Pro 模拟器验证首段实绘、旋转不断流、软键盘与长文本，Pixel_10_Pro 模拟器通过流式生命周期仪器测试 2/2，覆盖首段语义、重建与前后台切换。两端退后台单次取消，恢复均未重发。macOS 打包应用验证最小化恢复不断流、五次停止与长输出。三端均验证设备凭据跨进程恢复与清除，已检查的日志、存储与诊断副本未发现合成哨兵。
 
-   手机横屏极短高修复分两轮验证。首版在 Pixel 模拟器横屏用 Gboard 实际输入、滚至完整发送栏并留图，仪器回归 3/3。二版（`df16222`）将无界输出限制在 120 dp，双向切换滚动容器时将获焦字段移入视口，补齐宽屏双列回归，Workbench App 四端 92 项通过。二版设备复验、Safari 生产包外部默认信任跨源 HTTPS 流式、车机横屏、真机与公共 CA 实网、macOS 安装至 `/Applications` 与公证、打包版双进程 W12 和 Windows/Linux 安装运行仍待补齐，见[验收记录](../platform-support/v1.1-workbench-validation.md)及[实施计划](../architecture/v1.1-workbench-plan.md)。真实服务 A/B 仍需单独确认目标和预算。
+   手机横屏极短高修复分两轮验证。首版在 Pixel 模拟器横屏用 Gboard 实际输入、滚至完整发送栏并留图，仪器回归 3/3。二版（`df16222`）将无界输出限制在 120 dp，双向切换滚动容器时将获焦字段移入视口，补齐宽屏双列回归，Workbench App 四端 92 项通过。
+
+   [PR #8](https://github.com/jzamir23/KrossForge/pull/8) 合入 `26cf01e` 后已核对 Platforms、Package 和三产品 12 份归档。Windows 11 MSI 单实例验证 Credential Manager 恢复与清除。macOS 打包版双实例验证新槽写入后的中止恢复及删除与清空后历史不复活。Debian 13 解包版在 GC 后复现 libsecret 重新加载引发的阻塞，保留原生绑定的候选已完成隔离 Keyring 复测。无 Secret Service 时，设备保存受阻，手动选择会话可用，自动回退用例未通过。后续测试加固需在对应平台重新核验。
+
+   二版设备键盘、Safari 生产包默认信任的跨源 HTTPS 流式、车机横屏、真机与公共 CA 实网、macOS 安装和公证及其余两个中断点、Windows/Linux 安装版双实例与 Linux 系统安装仍待补齐，见[验收记录](../platform-support/v1.1-workbench-validation.md)及[实施计划](../architecture/v1.1-workbench-plan.md)。真实服务 A/B 仍需单独确认目标和预算。
 
 5. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。
