@@ -6,11 +6,11 @@ V1.0.0 已完成 Phase 4 工程验收。各平台的证据来自不同阶段的�
 - “已有证据”只记录实际运行过的结论和记录位置，不代表该平台的所有版本都可用。**没有证据的格子写“未验证”，不写“预计可用”。**
 - [GitHub Actions](v1.0-validation.md#github-actions) 在 `c82d956` 上的三层工作流均通过，生成 8 份双产品归档。云端运行覆盖无凭据构建、单测与打包。实机安装、GUI 交互、签名与凭据服务验证见下文。
 
-[Workbench Phase 4](v1.1-workbench-validation.md) 单独验收。iPhone 6s（iOS 15.8.8）已通过独立测试宿主的进程内辅助功能验证离线样例交互，未验证真实手势。`9155c91` 已为 Workbench Web 内置离线中文字体 `NotoSansSC-Regular.woff2`，Chrome 159 与 Safari 27.2 生产包在阻断外网时均可正常绘制中英日界面与内置中文样例（任意动态输入中的罕见汉字或 Emoji 仍可能触发系统字体回退）。
+[Workbench Phase 4](v1.1-workbench-validation.md) 单独验收。iPhone 6s（iOS 15.8.8）在独立测试宿主验证离线样例交互，另在 `4bc00c3` 验证[受控流式首段及尾段实屏、竖屏键盘和 Keychain 冷启动恢复](v1.1-workbench-validation.md#iphone-6s-受控验收)。长流跟随在真机离屏场景验证，手动键入、滚动、物理横屏和按 Home 退后台仍待验。`9155c91` 已为 Workbench Web 内置离线中文字体 `NotoSansSC-Regular.woff2`，Chrome 159 与 Safari 27.2 生产包在阻断外网时均可正常绘制中英日界面与内置中文样例（任意动态输入中的罕见汉字或 Emoji 仍可能触发系统字体回退）。
 
 Workbench 在 `2a72c5d` 上使用回环 HTTPS 服务与临时证书完成三端受控验收。iPhone 17 Pro 模拟器（iOS 26.4）验证首段实绘、旋转不断流、软键盘与长文本。Pixel_10_Pro 模拟器（Android 17，API 37）在默认配置下拒绝自签名证书，临时 `androidTest` 仅在测试进程内信任回环证书，验证首段语义与重建不断流。两端退后台均只取消一次，恢复不重发。macOS 26.7.3 打包应用（ad hoc 签名）在隔离用户目录验证实际窗口、最小化恢复不断流、五次停止与长输出。iOS 与 macOS 停止后正文均未出现迟到标记。三端设备凭据跨进程恢复与清除通过，已扫描的日志、存储与诊断副本均无合成哨兵命中。
 
-在 `26cf01e` 上，Windows 11 x64 未签名 MSI 安装版已验证单实例流式、停止和 Credential Manager 跨进程恢复与清除。macOS arm64 打包版双实例已验证换钥互斥、新槽写入后中止恢复及历史删除与清空。未覆盖另外两个中断点、DMG 安装与公证。真机受控流式、公共 CA 实网及真实模型服务 A/B 仍待验。
+在 `26cf01e` 上，Windows 11 x64 未签名 MSI 安装版已验证单实例流式、停止和 Credential Manager 跨进程恢复与清除。macOS arm64 打包版双实例已验证换钥互斥、新槽写入后中止恢复及历史删除与清空。未覆盖另外两个中断点、DMG 安装与公证。iPhone 13 Pro 和 Android 真机受控流式、公共 CA 实网及真实模型服务 A/B 仍待验。
 
 Debian 13 x86-64 以非特权解包 DEB、Xvfb 和隔离 Keyring 验证。基线存在 GC 后重新加载 libsecret 时阻塞的问题，修复候选在默认堆和主动 Full GC 下均通过受控流式及跨进程凭据复测。无 Secret Service 时选择设备保存会被阻断，自动回退用例未通过，显式选择会话可用。系统级安装、物理桌面和 Windows/Linux 安装版双实例仍待验。详见[桌面验收与构建复核](v1.1-workbench-validation.md#桌面验收与构建复核)。
 
