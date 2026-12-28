@@ -74,6 +74,8 @@ V1.1 Workbench（AI / LLM 接口工作台）已通过设计评审和 Phase 0 传
 
    [PR #8](https://github.com/jzamir23/KrossForge/pull/8) 合入 `26cf01e` 后已核对 Platforms、Package 和三产品 12 份归档。Windows 11 MSI 单实例验证 Credential Manager 恢复与清除。macOS 打包版双实例验证新槽写入后的中止恢复及删除与清空后历史不复活。Debian 13 解包版在 GC 后复现 libsecret 重新加载引发的阻塞，保留原生绑定的候选已完成隔离 Keyring 复测。无 Secret Service 时，设备保存受阻，手动选择会话可用，自动回退用例未通过。后续测试加固需在对应平台重新核验。
 
-   二版设备键盘、Safari 生产包默认信任的跨源 HTTPS 流式、车机横屏、真机与公共 CA 实网、macOS 安装和公证及其余两个中断点、Windows/Linux 安装版双实例与 Linux 系统安装仍待补齐，见[验收记录](../platform-support/v1.1-workbench-validation.md)及[实施计划](../architecture/v1.1-workbench-plan.md)。真实服务 A/B 仍需单独确认目标和预算。
+   `4bc00c3` 的 [iPhone 6s 受控验收](../platform-support/v1.1-workbench-validation.md#iphone-6s-受控验收)使用隔离宿主。已验证实屏流式首段、竖屏系统键盘及 Keychain 跨进程恢复与清除。首段前后停止通过直接调用生产 Repository 验证。长流跟随和诊断脱敏在真机进程内离屏验证。下一步补手动键入与滚动、物理旋转和按 Home 退后台。
+
+   Pixel 二版设备键盘、Safari 生产包默认信任的跨源 HTTPS 流式、车机横屏、iPhone 13 Pro 和 Android 真机、公共 CA 实网、macOS 安装和公证及其余两个中断点、Windows/Linux 安装版双实例与 Linux 系统安装仍待补齐，见[验收记录](../platform-support/v1.1-workbench-validation.md)及[实施计划](../architecture/v1.1-workbench-plan.md)。真实服务 A/B 仍需单独确认目标和预算。
 
 5. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。
