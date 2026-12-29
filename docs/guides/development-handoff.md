@@ -76,6 +76,14 @@ V1.1 Workbench（AI / LLM 接口工作台）已通过设计评审和 Phase 0 传
 
    `4bc00c3` 的 [iPhone 6s 受控验收](../platform-support/v1.1-workbench-validation.md#iphone-6s-受控验收)使用隔离宿主。已验证实屏流式首段、竖屏系统键盘及 Keychain 跨进程恢复与清除。首段前后停止通过直接调用生产 Repository 验证。长流跟随和诊断脱敏在真机进程内离屏验证。下一步补手动键入与滚动、物理旋转和按 Home 退后台。
 
-   Pixel 二版设备键盘、Safari 生产包默认信任的跨源 HTTPS 流式、车机横屏、iPhone 13 Pro 和 Android 真机、公共 CA 实网、macOS 安装和公证及其余两个中断点、Windows/Linux 安装版双实例与 Linux 系统安装仍待补齐，见[验收记录](../platform-support/v1.1-workbench-validation.md)及[实施计划](../architecture/v1.1-workbench-plan.md)。真实服务 A/B 仍需单独确认目标和预算。
+   2026-12-29 在 `master@3b9fde6` 之上对提交 `7ab5607` 中的两项改动完成多平台补验：`LiveResult.kt`（修改，SHA-256 前缀 `359193d2`）与 `LiveOutputRegressionTest.kt`（新增，SHA-256 前缀 `98693627`）。两项改动已随本分支提交 `7ab5607` 纳入候选，**未打标签、未发布**；本次文档更新未修改代码、构建配置、测试文件、`AGENTS.md` 或 `.github/` 文件。独立静态审查无阻断项，另记录 2 条低风险非阻断建议（`withScene` 初始化移入 `try/finally`，桌面/Web 滚轮 `UserInput` 窗口下「回到最新」的实时尾块索引与中断优先级）和 1 项已声明权衡。`qualityCheck`、Workbench 数据库迁移校验、14 模块 `jvmTest` 236/236 与 Workbench 四端共享测试 400/400 全部通过。
+
+   macOS 打包版重跑 `createDistributable` 与 `packageDmg`，外部与只读挂载包签名校验和 `hdiutil verify` 通过；W12 其余两个中断点（失效标记提交后、旧槽清理后）强杀恢复通过，W10 缩放重排流式跟随通过。Chrome 159 完成视口重排、缩放等价输入、长流暂停/「回到最新」与停止校验；Safari 27.2 完成离线样例多视口、缩放等价视口、长流暂停/「回到最新」、160 行流式测试采样 59.32 FPS 与 Wasm 线性内存稳定性采样；两者未捕获异常与外连均为 0。Web 端 `fontScale > 1` 因 CMP Web 1.12.2 固定 `fontScale = 1f` 无生产入口，Safari 外部默认信任跨源 HTTPS 流式缺少已授权公共 CA 受控服务，两项保持受阻。
+
+   Debian 13 与 Windows 11 的全模块 `jvmTest` 均 236/236 通过，DEB、MSI 与分发构建完成；两端以解包/分发包生产类双 JVM 通过 W12 三检查点强杀恢复、W13 单条删除与全量清空及冷重启，W10 单打包窗口软件渲染缩放跟随通过。Linux 原生 GNOME Keyring 通过三检查点及 ADR 0013 无 Secret Service 路径；Windows 原生 Credential Manager 受 SSH Session 0 `1312` 阻断，改用合成文件槽验证 W12。两端的两个完整 GUI 实例同时操作、Linux root `dpkg -i` 与物理桌面/GPU、Windows 硬件 D3D 与交互桌面仍待验。
+
+   Android `Pixel_10_Pro` 模拟器完成仪器回归 3/3、二版横屏 Gboard 实际按键输入、W01 离线全流程 `POST=0` 及受控 HTTPS 首段实绘/旋转/暂停/错误/确认/真实时钟超时；iOS `iPhone 17 Pro 模拟器（iOS 26.4.1）` 完成三产品 Keychain 与 SQLite 交叉隔离、受控 HTTPS 流式与旋转、错误/确认/超时及单场景约束，模拟器 `TrustStore` 测试 CA 已移除并核对基线。`iPhone 6s（iOS 15.8.8）` 与 `iPhone 13 Pro（iOS 27.2.1）` 正式 Bundle ID（`1.0.0` / build `4`）均签名安装并冷启动成功，捕获单条首帧日志；隔离宿主验证三语文案、11 字段剪贴板脱敏、Keychain 三产品槽位隔离与跨进程恢复及 `LiveResult` 视口重排。Android 真机与 `GT6-CAR`、真机手动键入/滚动、物理旋转、6s 实体 Home 退后台及 13 Pro 的 iOS 27 CLI 截屏仍受阻。
+
+   仍待补齐：Android 真机与 `GT6-CAR` 车机；真机手动键入与滚动、物理机身旋转、`iPhone 6s（iOS 15.8.8）` 实体 Home 退后台、`iPhone 13 Pro（iOS 27.2.1）` 的 iOS 27 CLI 截屏；Safari 外部默认信任跨源 HTTPS 流式与 Web 端 `fontScale > 1` 入口；macOS 安装与公证、Windows 原生 Credential Manager 双进程、Windows/Linux 两个完整 GUI 实例同时操作、Linux 系统安装与物理桌面/GPU。详见[验收记录](../platform-support/v1.1-workbench-validation.md)及[实施计划](../architecture/v1.1-workbench-plan.md)。真实服务 A/B 仍需单独确认目标、凭据使用范围和费用预算。
 
 5. 后续实现按独立 PR 推进，遵循[新产品接入指南](product-onboarding.md)，保持 V1.0.0 的 Foundation ABI 基线。

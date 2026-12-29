@@ -22,11 +22,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.jiangwz.krossforge.presentation.designsystem.KrossForgeLazyListScrollbar
 import io.github.jiangwz.krossforge.workbench.app.resources.Res
@@ -39,6 +41,10 @@ import io.github.jiangwz.krossforge.workbench.app.resources.wb_preparing
 import io.github.jiangwz.krossforge.workbench.app.resources.wb_response
 import io.github.jiangwz.krossforge.workbench.domain.ChatResult
 import io.github.jiangwz.krossforge.workbench.domain.ResponseStage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun LiveResult(
@@ -103,21 +109,36 @@ private fun LiveRun.currentStage() = when {
 @Composable
 private fun LiveOutput(output: String, modifier: Modifier) {
     val scroll = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val blocks = (output.length + TextBlockSize - 1) / TextBlockSize
     var following by remember { mutableStateOf(true) }
 
-    // 监听实际位置，兼顾触摸、滚轮、滚动条和键盘。追加内容不会改变已暂停的阅读位置。
     LaunchedEffect(scroll) {
-        var previous = 0 to 0
-        snapshotFlow { scroll.firstVisibleItemIndex to scroll.firstVisibleItemScrollOffset }.collect { position ->
-            val earlier = position.first < previous.first ||
-                (position.first == previous.first && position.second < previous.second)
-            if (earlier && scroll.canScrollForward) following = false
-            previous = position
+        var previous: OutputScrollSnapshot? = null
+        snapshotFlow {
+            val layout = scroll.layoutInfo
+            OutputScrollSnapshot(
+                layout.viewportSize,
+                scroll.firstVisibleItemIndex,
+                scroll.firstVisibleItemScrollOffset,
+                layout.totalItemsCount - 1,
+                scroll.canScrollForward,
+                scroll.isScrollInProgress,
+                following,
+            )
+        }.collect { current ->
+            // 旋转和操作栏重排会改变视口及列表位置。只在同一视口内把回滚视作暂停跟随。
+            val movedUp = previous?.let(current::movedUpWithinViewport) == true
+            previous = current
+            if (current.following && current.canScrollForward) {
+                when {
+                    movedUp -> following = false
+                    !current.scrolling && current.tailIndex >= 0 -> scrollOutputToTail {
+                        scroll.scrollToItem(current.tailIndex)
+                    }
+                }
+            }
         }
-    }
-    LaunchedEffect(output.length, following, scroll.isScrollInProgress) {
-        if (following && !scroll.isScrollInProgress) scroll.scrollToItem(blocks)
     }
     Surface(modifier, color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
         Box(Modifier.padding(12.dp)) {
@@ -133,9 +154,37 @@ private fun LiveOutput(output: String, modifier: Modifier) {
             KrossForgeLazyListScrollbar(scroll, Modifier.matchParentSize())
             if (!following) {
                 Surface(Modifier.align(Alignment.BottomEnd), shape = MaterialTheme.shapes.medium) {
-                    TextButton(onClick = { following = true }) { Text(label(Res.string.wb_live_latest)) }
+                    TextButton(onClick = {
+                        // 先中断向上滑动的惯性，再开启跟随，避免残余滚动帧再次暂停跟随。
+                        scope.launch {
+                            scroll.scrollToItem(blocks)
+                            following = true
+                        }
+                    }) { Text(label(Res.string.wb_live_latest)) }
                 }
             }
         }
     }
+}
+
+// 用户滚动可以抢占单次自动定位。保留后续位置监听，但页面退出时仍传播取消。
+internal suspend fun scrollOutputToTail(scroll: suspend () -> Unit) {
+    try {
+        scroll()
+    } catch (_: CancellationException) {
+        currentCoroutineContext().ensureActive()
+    }
+}
+
+private data class OutputScrollSnapshot(
+    val viewport: IntSize,
+    val firstIndex: Int,
+    val firstOffset: Int,
+    val tailIndex: Int,
+    val canScrollForward: Boolean,
+    val scrolling: Boolean,
+    val following: Boolean,
+) {
+    fun movedUpWithinViewport(previous: OutputScrollSnapshot): Boolean = viewport == previous.viewport &&
+        (firstIndex < previous.firstIndex || (firstIndex == previous.firstIndex && firstOffset < previous.firstOffset))
 }
