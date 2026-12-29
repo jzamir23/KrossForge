@@ -52,9 +52,11 @@ class LiveOutputRegressionTest {
             if (index == 2) resize(667, 375)
             if (index == 9) resize(375, 667)
         }
+        assertOverflowing("收到第 28 段")
         assertLastLineVisible("收到第 28 段")
         complete()
         assertFalse(hasJumpAction())
+        assertOverflowing("输出不变，结束后宿主标题加高 26 dp")
         assertLastLineVisible("输出不变，结束后宿主标题加高 26 dp")
     }
 
@@ -62,15 +64,18 @@ class LiveOutputRegressionTest {
     fun resizeKeepsLastLineVisibleWithoutMoreText() = withScene {
         resize(667, 375)
         repeat(28) { append(it + 1) }
+        assertOverflowing("横屏收到第 28 段")
         assertLastLineVisible("横屏收到第 28 段")
         resize(375, 667)
         assertFalse(hasJumpAction())
+        assertOverflowing("输出不变，转至竖屏")
         assertLastLineVisible("输出不变，转至竖屏")
     }
 
     @Test
     fun scrollingUpPreservesReadingPositionUntilJumpToLatest() = withScene {
         repeat(25) { append(it + 1) }
+        assertOverflowing("收到第 25 段")
         assertLastLineVisible("收到第 25 段")
         scrollUp()
         assertTrue(hasJumpAction())
@@ -157,6 +162,7 @@ class LiveOutputRegressionTest {
         SwingUtilities.invokeAndWait {
             val harness = OutputScene()
             try {
+                harness.mount()
                 harness.block()
             } catch (error: Throwable) {
                 failure = error
@@ -177,7 +183,7 @@ class LiveOutputRegressionTest {
         private var frameNs = 0L
         private val scene = ImageComposeScene(width = 667, height = 667, coroutineContext = dispatcher)
 
-        init {
+        fun mount() {
             scene.setContent {
                 CompositionLocalProvider(LocalAppLanguage provides AppLanguage.Chinese) {
                     KrossForgeTheme(darkTheme = false) {
@@ -192,7 +198,7 @@ class LiveOutputRegressionTest {
             resize(375, 667)
         }
 
-        fun append(index: Int) = append("旋转$index：方向变化不应断流。")
+        fun append(index: Int) = append("${if (run.output.isEmpty()) "" else "\n"}旋转$index：方向变化不应断流。")
 
         fun append(text: String) {
             scheduler.advanceTimeBy(750)
@@ -251,6 +257,13 @@ class LiveOutputRegressionTest {
         }
 
         fun outputPosition(): Float = outputTail().positionInRoot.y - outputList().positionInRoot.y
+
+        fun assertOverflowing(step: String) {
+            val position = outputPosition()
+            val maxScroll = outputList().config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
+            assertTrue(position < 0f, "$step，输出未向上溢出视口：outputPosition=$position")
+            assertTrue(maxScroll > 0f, "$step，输出列表无可滚动余量：maxScroll=$maxScroll")
+        }
 
         fun assertLastLineVisible(step: String) {
             val text = outputTail()
