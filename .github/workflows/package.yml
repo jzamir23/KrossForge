@@ -36,6 +36,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-build
+        id: setup
       # 只构建当前 OS 的格式：Linux 为 DEB，Windows 为 MSI，macOS 为 DMG。
       - name: 打包 Showcase（当前系统格式）
         if: ${{ inputs.product == 'all' || inputs.product == 'showcase' }}
@@ -79,6 +80,10 @@ jobs:
             apps/workbenchDesktopApp/build/compose/binaries/main/dmg/*.dmg
           if-no-files-found: error
           retention-days: 14
+      # 所选产品共用 Daemon，最后在 setup-gradle 的 post 回存缓存之前释放文件锁。
+      - name: 停止 Windows Gradle Daemon
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.setup.outcome == 'success' }}
+        run: ./gradlew --stop
 
   web:
     name: Web 生产分发

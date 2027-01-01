@@ -74,13 +74,21 @@ Windows 早期在 SSH Session 0 检查凭据库曾返回 `ERROR_NO_SUCH_LOGON_SE
 
 ## 5. 已知限制
 
-- Web 生产包有 Webpack 体积提示，首次加载需下载应用与 Skiko 两个 Wasm。体积参考 [V0.3 验证记录](v0.3-validation.md)。
-- iOS 宿主链接时有一条既有告警：依赖中的 ICU 对象按 iOS Simulator 18.5 构建，而部署目标为 15.0。保留 15.0 不等于已验证低版本系统可运行。
+- Web 首次加载需下载应用与 Skiko 两个 Wasm。三款宿主的[生产配置](../../config/webpack.config.d/production.js)对 Webpack 单个产物和入口分别设置 9 MiB、640 KiB 告警线。Workbench 离线字体由 Gradle 另行复制，需单独检查。生产包不分发 JS 源码映射。
+- 三款 iOS 宿主的最低版本均为 15.0。Xcode 26.4.1 链接模拟器宿主时仍会报告 Skiko ICU 对象的构建版本偏高，核验范围见下文。
 - iOS 模拟器验证仅覆盖 Apple Silicon，未配置 x86-64 模拟器目标。真机验证范围按产品单独记录。
 - Linux 的设备凭据存储要求会话总线上有 Secret Service 和已有的默认集合，应用不会自行创建集合。安全存储不可用时，Explorer 的可选 GitHub PAT 仅在会话内存中使用。Workbench 可显式选择仅本次会话。选择保存到设备后，若无法确认旧槽已清或新写入结果，Workbench 会阻断发送并提示恢复，详见 [ADR 0013](../adr/0013-workbench-request-diagnostics.md)。
 - Web 没有设备级凭据库，不承诺与移动端、桌面端等同的安全强度；可选 PAT 与服务会话密钥仅保存于当前页面会话内存（`SessionMemory`），刷新后清空。
 - Compose Multiplatform Web 1.12.2 在关闭 `Dialog` / `AlertDialog` 后，DOM 无障碍树（`#cmp_a11y_root`）会清空或停留在已关闭对话框节点，直至再次打开弹窗或刷新页面；不影响 Skia 画布渲染、键鼠点击、路由与数据持久化，但影响 Web 屏幕阅读器无障碍访问。
 - Workbench 在 Pixel 模拟器横屏展开 Gboard 后可用高度约 116 dp，曾将编辑区挤至 0 dp 并裁切计费提示。首版改用整页共享滚动，实际输入、滚至完整发送栏的截图与仪器回归 3/3 均在首版完成。二版（`df16222`）将无界输出面板上限设为 120 dp，键盘展开与收起时跟随焦点切换滚动容器，四端 92 项测试含宽屏双列回归。二版模拟器键盘、车机横屏与各平台实机键盘仍待验。
+
+### iOS 模拟器 ICU 链接告警
+
+Skiko 0.150.2 的 `skiko-iosSimulatorArm64Main` KLib 内含 `default/targets/ios_simulator_arm64/included/libicu.a`。取 arm64 切片后，`libicu.icudtl_dat.o` 与三个 Debug 静态 Framework 内的同名成员逐字节一致。`vtool -show-build` 显示模拟器对象的 `LC_BUILD_VERSION` 为 `IOSSIMULATOR 18.5`，真机 arm64 对象为 `IOS 12.0`。
+
+`otool -l` 显示两者只有 `__TEXT,__const` 非空（6,296,800 字节），`__text`、`__data` 和所有节的重定位数均为零。`nm -m` 显示唯一外部定义为 `_icudt_skiko74_dat_skiko`，`nm -u` 无输出。该成员仅提供 ICU 常量数据，未引用 iOS 18.5 API。保留链接告警，不改写上游对象或关闭其他部署版本检查。升级 Skiko 后应重新核对成员、节与符号。
+
+本次在 iOS 26.4.1 模拟器验证三款宿主的中、英、日启动首帧与文字显示，未运行 iOS 15 模拟器。真机历史证据见 [Workbench Phase 4 验收记录](v1.1-workbench-validation.md#iphone-6s-受控验收)。
 
 ## 6. 升级时的复核清单
 

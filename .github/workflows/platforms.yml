@@ -86,6 +86,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-build
+        id: setup
       - name: JVM 测试与桌面宿主编译
         run: >
           ./gradlew
@@ -94,6 +95,10 @@ jobs:
           :apps:terminalDesktopApp:compileKotlin
           :apps:workbenchDesktopApp:compileKotlin
           --console=plain
+      # 在 setup-gradle 的 post 回存缓存之前释放 Windows 文件锁。
+      - name: 停止 Windows Gradle Daemon
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.setup.outcome == 'success' }}
+        run: ./gradlew --stop
       - name: 上传测试报告
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
