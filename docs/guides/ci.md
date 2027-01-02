@@ -70,7 +70,7 @@ CI 通过只说明“无凭据的构建与自动化测试通过”，不能代�
 | `apple` 作业在 `xcode-select` 失败 | 镜像不再提供 Xcode 26.4.1 | 按最新镜像文档选择兼容的 Xcode，并同步[构建与测试](build-and-test.md)里的兼容说明 |
 | `apple` 作业里 iOS 模拟器测试超时 | 模拟器首次启动较慢 | 重试一次；仍失败则查看 `iosSimulatorArm64Test` 的日志 |
 | Windows 的 `package.yml` 找不到 WiX | 镜像变更 | 查看镜像文档确认 WiX 是否仍预装 |
-| `setup-gradle` `basic` 缓存保存告警 | 并发作业同时保存同 OS 缓存键竞争，或 Windows `tar.exe` 打包部分只读/锁文件失败（`exit code 2`） | 首跑已观测到此非致命告警，暂不影响主任务退出码；若频繁影响命中率可调优 `cache-encryption-key` / 清理旧缓存 |
+| `setup-gradle` 的 `basic` 缓存回存失败 | Windows `tar.exe` 读取 Gradle 缓存的 `.lock` 文件时报 `Device or resource busy` | Platforms、Package 的 Windows 作业在最后一次构建后运行 `./gradlew --stop`。新增 Gradle 步骤应放在它之前。核对停止结果和后续「配置 Gradle」的 post 日志；缓存键以 `setup-java-` 开头，同键并发写入冲突需单独排查。 |
 | `quality` 作业首次很慢 | 需要下载 ktlint 与 Detekt 的 fat jar（合计约 150 MB） | 之后命中 Gradle 缓存；缓存未命中时会再次下载 |
 
 全部稳定通过后，再由仓库管理员在 GitHub 设置里把 `quality` 等作业设为必需检查（required status checks）。本工程不通过代码改动仓库设置，也不在观察到稳定结果前设置。

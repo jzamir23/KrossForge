@@ -1,5 +1,6 @@
 import io.github.jiangwz.krossforge.buildlogic.protectSkikoWasmCalls
 import org.jetbrains.compose.web.tasks.UnpackSkikoWasmRuntimeTask
+import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -14,8 +15,20 @@ plugins {
     id("krossforge.quality")
 }
 
-// 仅处理 Web 宿主解包后的副本，不修改依赖缓存或其他平台的 Skiko。
 configure(listOf(project(":apps:webApp"), project(":apps:terminalWebApp"), project(":apps:workbenchWebApp"))) {
+    val productionConfig = rootProject.file("config/webpack.config.d")
+    tasks.withType<KotlinWebpack>().configureEach {
+        if (name == "wasmJsBrowserProductionWebpack") {
+            // 共享目录不在各宿主默认输入内，配置变化时也要重新打包。
+            inputs.dir(productionConfig).withPathSensitivity(PathSensitivity.RELATIVE)
+            webpackConfigApplier {
+                configDirectory = productionConfig
+                devtool = null // 生产分发不携带含源码的 JS 映射，开发构建仍可调试。
+            }
+        }
+    }
+
+    // 仅处理 Web 宿主解包后的副本，不修改依赖缓存或其他平台的 Skiko。
     tasks.withType<UnpackSkikoWasmRuntimeTask>().configureEach {
         val module = outputDir.file("skiko.mjs")
         doLast {
